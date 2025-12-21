@@ -313,6 +313,69 @@ function resolveHttpUrl(value: string, base: string): string | null {
   }
 }
 
+function validateEmbedMeta(meta: Record<string, unknown>, baseUrl: string): string[] {
+  const issues: string[] = [];
+
+  const version = typeof meta.version === "string" ? meta.version : "";
+  if (!version) issues.push("missing version");
+  else if (version !== "1" && version !== "next") issues.push(`unsupported version (${version})`);
+
+  const imageUrl = typeof meta.imageUrl === "string" ? meta.imageUrl : "";
+  if (!imageUrl) {
+    issues.push("missing imageUrl");
+  } else if (imageUrl.length > 1024) {
+    issues.push("imageUrl > 1024 chars");
+  } else {
+    const resolved = resolveHttpUrl(imageUrl, baseUrl);
+    if (!resolved) issues.push("imageUrl invalid");
+    else if (!resolved.startsWith("https://")) issues.push("imageUrl not https");
+  }
+
+  const button = isRecord(meta.button) ? meta.button : null;
+  if (!button) {
+    issues.push("missing button");
+    return issues;
+  }
+
+  const title = typeof button.title === "string" ? button.title : "";
+  if (!title) issues.push("missing button.title");
+  else if (title.length > 32) issues.push("button.title > 32 chars");
+
+  const action = isRecord(button.action) ? button.action : null;
+  if (!action) {
+    issues.push("missing button.action");
+    return issues;
+  }
+
+  const actionType = typeof action.type === "string" ? action.type : "";
+  if (!actionType) issues.push("missing button.action.type");
+  else if (actionType !== "launch_frame") issues.push("button.action.type not launch_frame");
+
+  const actionUrl = typeof action.url === "string" ? action.url : "";
+  if (actionUrl) {
+    if (actionUrl.length > 1024) issues.push("button.action.url > 1024 chars");
+    const resolved = resolveHttpUrl(actionUrl, baseUrl);
+    if (!resolved) issues.push("button.action.url invalid");
+    else if (!resolved.startsWith("https://")) issues.push("button.action.url not https");
+  }
+
+  const actionName = typeof action.name === "string" ? action.name : "";
+  if (actionName && actionName.length > 32) issues.push("button.action.name > 32 chars");
+
+  const splashImageUrl = typeof action.splashImageUrl === "string" ? action.splashImageUrl : "";
+  if (splashImageUrl) {
+    if (splashImageUrl.length > 1024) issues.push("button.action.splashImageUrl > 1024 chars");
+    const resolved = resolveHttpUrl(splashImageUrl, baseUrl);
+    if (!resolved) issues.push("button.action.splashImageUrl invalid");
+    else if (!resolved.startsWith("https://")) issues.push("button.action.splashImageUrl not https");
+  }
+
+  const splashBg = typeof action.splashBackgroundColor === "string" ? action.splashBackgroundColor : "";
+  if (splashBg && !isValidHexColor(splashBg)) issues.push("button.action.splashBackgroundColor invalid");
+
+  return issues;
+}
+
 function deriveMiniAppUrl(inputUrl: URL): { url: URL; source: ScanSummary["source"]; baseAppUrl?: string } {
   const host = inputUrl.hostname.toLowerCase();
   if (host !== "base.app") return { url: inputUrl, source: "direct" };
@@ -780,11 +843,11 @@ export default function Page() {
         checks.push({
           id: "association",
           title: "Has accountAssociation",
-          level: "warn",
-          detail: "Signature fields are missing (could be unsigned or in development).",
-          points: 10,
+          level: "fail",
+          detail: "accountAssociation is missing; domain ownership cannot be verified.",
+          points: 20,
         });
-        points += 10;
+        points += 20;
       }
 
       if (hasAssoc) {
@@ -1155,6 +1218,50 @@ export default function Page() {
               });
               points += 10;
             }
+
+            const scriptElements = Array.from(doc.querySelectorAll("script[src]"));
+            const iframeElements = Array.from(doc.querySelectorAll("iframe[src]"));
+            const resourceChecks = [
+              { label: "script", elements: scriptElements, points: 8 },
+              { label: "iframe", elements: iframeElements, points: 10 },
+            ];
+
+            resourceChecks.forEach(({ label, elements, points: warnPoints }) => {
+              if (elements.length === 0) return;
+              const crossOrigin: string[] = [];
+              const nonHttps: string[] = [];
+              const invalid: string[] = [];
+              elements.forEach((el) => {
+                const src = (el.getAttribute("src") || "").trim();
+                if (!src) return;
+                const resolved = resolveHttpUrl(src, htmlRes.finalUrl);
+                if (!resolved) {
+                  invalid.push(src);
+                  return;
+                }
+                if (!resolved.startsWith("https://")) nonHttps.push(resolved);
+                try {
+                  if (new URL(resolved).origin !== homeOrigin) crossOrigin.push(resolved);
+                } catch {
+                  invalid.push(src);
+                }
+              });
+
+              if (crossOrigin.length > 0 || nonHttps.length > 0 || invalid.length > 0) {
+                const issues: string[] = [];
+                if (crossOrigin.length > 0) issues.push(`${crossOrigin.length} cross-origin`);
+                if (nonHttps.length > 0) issues.push(`${nonHttps.length} non-HTTPS`);
+                if (invalid.length > 0) issues.push(`${invalid.length} invalid`);
+                checks.push({
+                  id: `${label}_sources`,
+                  title: `${label} sources`,
+                  level: "warn",
+                  detail: `Potentially risky ${label} sources: ${issues.join(", ")}.`,
+                  points: warnPoints,
+                });
+                points += warnPoints;
+              }
+            });
             const refresh = doc.querySelector('meta[http-equiv="refresh"]');
             const refreshContent = refresh?.getAttribute("content");
             if (refreshContent) {
@@ -1185,22 +1292,52 @@ export default function Page() {
                 }
               }
             }
-            const meta = doc.querySelector('meta[name="fc:miniapp"]');
-            if (meta?.getAttribute("content")) {
+            const metaCandidates = [
+              { name: "fc:miniapp", element: doc.querySelector('meta[name="fc:miniapp"]') },
+              { name: "fc:frame", element: doc.querySelector('meta[name="fc:frame"]') },
+            ].filter((candidate) => candidate.element?.getAttribute("content"));
+
+            if (metaCandidates.length > 0) {
               found = true;
-              const raw = meta.getAttribute("content") || "";
-              try {
-                JSON.parse(raw);
-                checks.push({ id: "embed_meta", title: "fc:miniapp meta tag", level: "pass", points: 0 });
-              } catch {
+              let parsedMeta: Record<string, unknown> | null = null;
+              let parsedName = "";
+              for (const candidate of metaCandidates) {
+                const raw = candidate.element?.getAttribute("content") || "";
+                try {
+                  const parsed = JSON.parse(raw) as unknown;
+                  if (isRecord(parsed)) {
+                    parsedMeta = parsed;
+                    parsedName = candidate.name;
+                    break;
+                  }
+                } catch {
+                  // try next candidate
+                }
+              }
+
+              if (!parsedMeta) {
                 checks.push({
                   id: "embed_meta",
-                  title: "fc:miniapp meta JSON",
+                  title: "Embed meta JSON",
                   level: "warn",
-                  detail: "Could not parse meta content as JSON.",
+                  detail: "Could not parse embed meta content as JSON.",
                   points: 5,
                 });
                 points += 5;
+              } else {
+                const issues = validateEmbedMeta(parsedMeta, htmlRes.finalUrl);
+                if (issues.length > 0) {
+                  checks.push({
+                    id: "embed_meta",
+                    title: `${parsedName} meta schema`,
+                    level: "warn",
+                    detail: issues.slice(0, 6).join(", "),
+                    points: 8,
+                  });
+                  points += 8;
+                } else {
+                  checks.push({ id: "embed_meta", title: `${parsedName} meta tag`, level: "pass", points: 0 });
+                }
               }
             }
           } catch {
@@ -1210,9 +1347,9 @@ export default function Page() {
           if (!found) {
             checks.push({
               id: "embed_meta",
-              title: "fc:miniapp meta tag",
+              title: "Embed meta tag",
               level: "warn",
-              detail: 'Could not find meta[name="fc:miniapp"] in homeUrl HTML.',
+              detail: 'Could not find meta[name="fc:miniapp"] or meta[name="fc:frame"] in homeUrl HTML.',
               points: 5,
             });
             points += 5;

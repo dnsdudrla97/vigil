@@ -62,7 +62,7 @@
   justify-content: center;
   padding: 12px 16px;
   background: linear-gradient(180deg, rgba(10, 11, 13, 0.96) 0%, rgba(10, 11, 13, 0.88) 100%);
-  border-bottom: 1px solid #32353D;
+  border-bottom: 1px solid #32353d;
   transform: translateY(-100%);
   opacity: 0;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
@@ -97,7 +97,7 @@
   font-size: 0.8125rem;
   font-family: inherit;
   background: #0A0B0D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 6px;
   color: #FFFFFF;
   outline: none;
@@ -105,7 +105,7 @@
 }
 
 .topScanInput:focus {
-  border-color: #0033A0;
+  border-color: #32353d;
 }
 
 .topScanInput::placeholder {
@@ -144,7 +144,7 @@
   font-family: inherit;
   background: transparent;
   color: #B1B7C3;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -240,14 +240,14 @@
   align-items: center;
   height: 52px;
   background: rgba(10, 11, 13, 0.8);
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 12px;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .scannerInputWrapper:focus-within {
-  border-color: #0033A0;
+  border-color: #32353d;
   box-shadow: 0 0 0 3px rgba(0, 144, 222, 0.12);
 }
 
@@ -362,7 +362,7 @@
   align-items: center;
   text-align: center;
   padding-bottom: 16px;
-  border-bottom: 1px solid #32353D;
+  border-bottom: 1px solid #32353d;
 }
 
 .resultsSummaryBadges {
@@ -666,7 +666,7 @@
 
 .card {
   background: #0A0B0D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 16px;
   padding: 24px;
 }
@@ -682,7 +682,7 @@
   padding: 32px;
   width: min(560px, 100%);
   margin: 0 auto;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 16px;
   background: #0A0B0D;
 }
@@ -818,7 +818,7 @@
   height: 44px;
   padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #0A0B0D;
   color: #FFFFFF;
   font-size: 0.875rem;
@@ -835,7 +835,7 @@
 }
 
 .input:focus-visible {
-  border-color: #0033A0;
+  border-color: #32353d;
 }
 
 .button {
@@ -870,7 +870,7 @@
   height: 44px;
   padding: 0 20px;
   border-radius: 8px;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: transparent;
   color: #B1B7C3;
   font-size: 0.875rem;
@@ -1209,7 +1209,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 12px;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #0A0B0D;
   aspect-ratio: 16 / 9;
 }
@@ -1279,7 +1279,7 @@
   justify-content: space-between;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #0A0B0D;
 }
 
@@ -1295,7 +1295,7 @@
   height: 40px;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #32353D;
   flex: none;
 }
@@ -1356,7 +1356,7 @@
 
 .listCard {
   border-radius: 12px;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #0A0B0D;
   padding: 12px;
   display: grid;
@@ -1381,7 +1381,7 @@
   height: 40px;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   background: #32353D;
   flex: none;
 }
@@ -1520,7 +1520,7 @@
 
 .insightCard {
   background: #0A0B0D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 10px;
   padding: 14px;
 }

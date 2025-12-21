@@ -11,7 +11,7 @@
   font-family: inherit;
   background: transparent;
   color: #FFFFFF;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -20,7 +20,7 @@
 
 .shareButton:hover:not(:disabled) {
   background: rgba(0, 144, 222, 0.1);
-  border-color: #0033A0;
+  border-color: #32353d;
   color: #0090DE;
 }
 
@@ -52,7 +52,7 @@
 /* Primary variant with blue background */
 .shareButtonPrimary {
   background: #0033A0;
-  border-color: #0033A0;
+  border-color: #32353d;
 }
 
 .shareButtonPrimary:hover:not(:disabled) {
@@ -92,7 +92,7 @@
   max-height: 90vh;
   overflow-y: auto;
   background: #0A0B0D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 16px;
   box-shadow: 0 24px 48px rgba(10, 11, 13, 0.5);
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -114,7 +114,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid #32353D;
+  border-bottom: 1px solid #32353d;
 }
 
 .modalTitleRow {
@@ -175,7 +175,7 @@
   font-family: inherit;
   line-height: 1.5;
   background: #32353D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 10px;
   color: #FFFFFF;
   resize: none;
@@ -184,7 +184,7 @@
 }
 
 .customInput:focus {
-  border-color: #0033A0;
+  border-color: #32353d;
   box-shadow: 0 0 0 3px rgba(0, 144, 222, 0.12);
 }
 
@@ -214,7 +214,7 @@
   gap: 12px;
   padding: 16px;
   background: #32353D;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 12px;
 }
 
@@ -294,7 +294,7 @@
   display: flex;
   gap: 16px;
   padding-top: 12px;
-  border-top: 1px solid #32353D;
+  border-top: 1px solid #32353d;
 }
 
 .previewStat {
@@ -371,7 +371,7 @@
   background: #32353D;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
 }
 
 .previewImage {
@@ -421,7 +421,7 @@
   display: flex;
   gap: 12px;
   padding: 16px 20px;
-  border-top: 1px solid #32353D;
+  border-top: 1px solid #32353d;
 }
 
 @media (max-width: 420px) {
@@ -455,7 +455,7 @@
   font-weight: 600;
   font-family: inherit;
   background: transparent;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 10px;
   color: #B1B7C3;
   cursor: pointer;
@@ -486,7 +486,7 @@
   font-weight: 600;
   font-family: inherit;
   background: transparent;
-  border: 1px solid #32353D;
+  border: 1px solid #32353d;
   border-radius: 10px;
   color: #B1B7C3;
   cursor: pointer;
