@@ -5,7 +5,7 @@ export const APP_CONFIG = {
   splashBackgroundColor: "#ffffff",
 } as const;
 
-export const DEFAULT_SCAN_INPUT = "https://base.org";
+export const DEFAULT_SCAN_INPUT = "https://base.app";
 
 export function getRootUrl(): string {
   const env =
