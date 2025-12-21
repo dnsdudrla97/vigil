@@ -1,95 +1,86 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useState } from "react";
+import { useRef, useMemo, useEffect, useState, useCallback } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { vertexShader, fragmentShader } from "./shaders";
-import { useMouseTrail } from "./useMouseTrail";
 
-interface DotGridMeshProps {
-  mouseTrailCanvas: React.RefObject<HTMLCanvasElement | null>;
+const parseColor = (hex: string): [number, number, number] => {
+  const color = new THREE.Color(hex);
+  return [color.r, color.g, color.b];
+};
+
+interface CloudPlaneProps {
   mousePosition: React.RefObject<{ x: number; y: number }>;
-  dotColor?: string;
-  bgColor?: string;
-  gridSize?: number;
-  dotSize?: number;
+  mouseActive: React.MutableRefObject<boolean>;
+  baseColor?: string;
+  cloudColor?: string;
+  highlightColor?: string;
+  accentColor?: string;
+  density?: number;
+  speed?: number;
   opacity?: number;
-  mouseRadius?: number;
+  contrast?: number;
+  mouseStrength?: number;
 }
 
-function DotGridMesh({
-  mouseTrailCanvas,
+function CloudPlane({
   mousePosition,
-  dotColor = "#4a90d9",
-  bgColor = "#000000",
-  gridSize = 28,
-  dotSize = 0.08,
-  opacity = 0.3,
-  mouseRadius = 0.2,
-}: DotGridMeshProps) {
+  mouseActive,
+  baseColor = "#04060d",
+  cloudColor = "#0c1d3a",
+  highlightColor = "#3c8aff",
+  accentColor = "#0000ff",
+  density = 0.66,
+  speed = 0.13,
+  opacity = 0.92,
+  contrast = 1.3,
+  mouseStrength = 0.28,
+}: CloudPlaneProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
-  const trailTextureRef = useRef<THREE.CanvasTexture | null>(null);
+  const mouseVecRef = useRef(new THREE.Vector2(0.5, 0.5));
+  const mouseTargetRef = useRef(new THREE.Vector2(0.5, 0.5));
+  const idleMouseRef = useRef(new THREE.Vector2(0.5, 0.5));
   const { size, viewport } = useThree();
-
-  // Parse colors to RGB
-  const parseColor = (hex: string): [number, number, number] => {
-    const color = new THREE.Color(hex);
-    return [color.r, color.g, color.b];
-  };
 
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(size.width, size.height) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uMouseRadius: { value: mouseRadius },
-      uMouseTrail: { value: new THREE.Texture() },
-      uGridSize: { value: gridSize },
-      uDotSize: { value: dotSize },
-      uDotColor: { value: new THREE.Vector3(...parseColor(dotColor)) },
-      uBgColor: { value: new THREE.Vector3(...parseColor(bgColor)) },
+      uBaseColor: { value: new THREE.Vector3(...parseColor(baseColor)) },
+      uCloudColor: { value: new THREE.Vector3(...parseColor(cloudColor)) },
+      uHighlightColor: { value: new THREE.Vector3(...parseColor(highlightColor)) },
+      uAccentColor: { value: new THREE.Vector3(...parseColor(accentColor)) },
       uOpacity: { value: opacity },
+      uDensity: { value: density },
+      uSpeed: { value: speed },
+      uContrast: { value: contrast },
+      uMouseStrength: { value: mouseStrength },
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [size.width, size.height, baseColor, cloudColor, highlightColor, accentColor, opacity, density, speed, contrast, mouseStrength]
   );
 
-  // Update resolution on resize
   useEffect(() => {
     if (materialRef.current) {
       materialRef.current.uniforms.uResolution.value.set(size.width, size.height);
     }
   }, [size]);
 
-  // Create and update trail texture
-  useEffect(() => {
-    if (mouseTrailCanvas.current && !trailTextureRef.current) {
-      trailTextureRef.current = new THREE.CanvasTexture(mouseTrailCanvas.current);
-      trailTextureRef.current.minFilter = THREE.LinearFilter;
-      trailTextureRef.current.magFilter = THREE.LinearFilter;
-    }
-  }, [mouseTrailCanvas]);
-
-  // Animation frame
   useFrame((state) => {
-    if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    if (!materialRef.current) return;
+    materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
 
-      // Update mouse position
-      if (mousePosition.current) {
-        materialRef.current.uniforms.uMouse.value.set(
-          mousePosition.current.x,
-          mousePosition.current.y
-        );
-      }
-
-      // Update trail texture
-      if (trailTextureRef.current && mouseTrailCanvas.current) {
-        trailTextureRef.current.needsUpdate = true;
-        materialRef.current.uniforms.uMouseTrail.value = trailTextureRef.current;
-      }
+    if (mousePosition.current && mouseActive.current) {
+      mouseTargetRef.current.set(mousePosition.current.x, mousePosition.current.y);
     }
+    const target = mouseActive.current ? mouseTargetRef.current : idleMouseRef.current;
+    mouseVecRef.current.lerp(target, 0.06);
+    materialRef.current.uniforms.uMouse.value.copy(mouseVecRef.current);
+    materialRef.current.uniforms.uMouseStrength.value = mouseActive.current ? mouseStrength : 0.0;
   });
 
   return (
@@ -107,50 +98,105 @@ function DotGridMesh({
   );
 }
 
+function WebGLContextGuard({ onContextLost }: { onContextLost: () => void }) {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      onContextLost();
+    };
+
+    canvas.addEventListener("webglcontextlost", handleLost);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", handleLost);
+    };
+  }, [gl, onContextLost]);
+
+  return null;
+}
+
+function BackgroundPortal({ className, children }: { className?: string; children: ReactNode }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const host = document.createElement("div");
+    host.dataset.vigilBackground = "true";
+    host.style.position = "fixed";
+    host.style.inset = "0";
+    host.style.width = "100%";
+    host.style.height = "100%";
+    host.style.zIndex = "0";
+    host.style.pointerEvents = "none";
+    host.style.overflow = "hidden";
+    host.style.transform = "translateZ(0)";
+    if (className) host.className = className;
+    document.body.appendChild(host);
+    hostRef.current = host;
+    setMounted(true);
+
+    return () => {
+      host.remove();
+      hostRef.current = null;
+      setMounted(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hostRef.current) return;
+    hostRef.current.className = className || "";
+  }, [className]);
+
+  if (!mounted || !hostRef.current) return null;
+  return createPortal(children, hostRef.current);
+}
+
 export interface DynamicDotBackgroundProps {
-  dotColor?: string;
-  bgColor?: string;
-  gridSize?: number;
-  dotSize?: number;
+  baseColor?: string;
+  cloudColor?: string;
+  highlightColor?: string;
+  accentColor?: string;
+  density?: number;
+  speed?: number;
   opacity?: number;
-  mouseRadius?: number;
+  contrast?: number;
+  mouseStrength?: number;
   className?: string;
 }
 
 /**
- * Base.org 스타일 동적 도트 배경 컴포넌트
+ * Vigil cloud-style background.
  *
- * WebGL 기반으로 마우스와 상호작용하는 도트 그리드를 렌더링합니다.
+ * WebGL 기반으로 무빙 클라우드와 마우스 반응을 렌더링합니다.
  * Three.js + React Three Fiber 사용
  */
 export default function DynamicDotBackground({
-  dotColor = "#4a90d9",
-  bgColor = "#000000",
-  gridSize = 20,
-  dotSize = 0.03,
-  opacity = 0.25,
-  mouseRadius = 0.15,
+  baseColor = "#04060d",
+  cloudColor = "#0c1d3a",
+  highlightColor = "#3c8aff",
+  accentColor = "#0000ff",
+  density = 0.66,
+  speed = 0.13,
+  opacity = 0.92,
+  contrast = 1.3,
+  mouseStrength = 0.28,
   className,
 }: DynamicDotBackgroundProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const mousePositionRef = useRef({ x: 0.5, y: 0.5 });
   const [isClient, setIsClient] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [isPageVisible, setIsPageVisible] = useState(true);
+  const mouseActiveRef = useRef(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const handleContextLost = useCallback(() => {
+    setCanvasKey((prev) => prev + 1);
+  }, []);
 
-  const { canvas: mouseTrailCanvas, updateMouse, setActive } = useMouseTrail({
-    width: 256,
-    height: 256,
-    fadeSpeed: 0.94,
-    brushSize: 0.08,
-  });
-
-  // SSR 방지
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  // Respect reduced motion and avoid rendering heavy effects when enabled
   useEffect(() => {
     if (!isClient) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -164,45 +210,38 @@ export default function DynamicDotBackground({
     };
   }, [isClient]);
 
-  // Pause the render loop when the tab is hidden
-  useEffect(() => {
-    if (!isClient) return;
-    const handleVisibility = () => setIsPageVisible(document.visibilityState === "visible");
-    handleVisibility();
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [isClient]);
-
-  // 마우스 이벤트 핸들러 - window 레벨에서 감지
   useEffect(() => {
     if (!isClient || prefersReducedMotion) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      // 전체 윈도우 기준으로 정규화
       const x = e.clientX / window.innerWidth;
-      const y = 1 - e.clientY / window.innerHeight; // Flip Y for shader
+      const y = 1 - e.clientY / window.innerHeight;
       mousePositionRef.current = { x, y };
-      updateMouse(x, y);
-      setActive(true);
+      mouseActiveRef.current = true;
     };
 
-    const handleMouseLeave = () => setActive(false);
+    const handleMouseLeave = () => {
+      mouseActiveRef.current = false;
+    };
 
-    // Touch events
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const touch = e.touches[0];
         const x = touch.clientX / window.innerWidth;
         const y = 1 - touch.clientY / window.innerHeight;
         mousePositionRef.current = { x, y };
-        updateMouse(x, y);
+        mouseActiveRef.current = true;
       }
     };
 
-    const handleTouchStart = () => setActive(true);
-    const handleTouchEnd = () => setActive(false);
+    const handleTouchStart = () => {
+      mouseActiveRef.current = true;
+    };
 
-    // window 레벨에서 이벤트 감지
+    const handleTouchEnd = () => {
+      mouseActiveRef.current = false;
+    };
+
     window.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseleave", handleMouseLeave);
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
@@ -216,56 +255,53 @@ export default function DynamicDotBackground({
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [isClient, prefersReducedMotion, updateMouse, setActive]);
+  }, [isClient, prefersReducedMotion]);
 
-  if (!isClient || prefersReducedMotion) {
-    // SSR fallback - 정적 배경
-    return (
-      <div
-        className={className}
-        style={{
-          position: "absolute",
-          inset: 0,
-          backgroundColor: bgColor,
-          zIndex: 0,
-        }}
+  if (!isClient) return null;
+
+  const content = prefersReducedMotion ? (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        background: `radial-gradient(circle at 50% 20%, ${highlightColor}22 0%, transparent 55%), ${baseColor}`,
+      }}
+    />
+  ) : (
+    <Canvas
+      key={canvasKey}
+      dpr={Math.min(window.devicePixelRatio, 1)}
+      frameloop="always"
+      gl={{
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        powerPreference: "low-power",
+      }}
+      camera={{ position: [0, 0, 1] }}
+      style={{ width: "100%", height: "100%", display: "block" }}
+    >
+      <WebGLContextGuard onContextLost={handleContextLost} />
+      <CloudPlane
+        mousePosition={mousePositionRef}
+        mouseActive={mouseActiveRef}
+        baseColor={baseColor}
+        cloudColor={cloudColor}
+        highlightColor={highlightColor}
+        accentColor={accentColor}
+        density={density}
+        speed={speed}
+        opacity={opacity}
+        contrast={contrast}
+        mouseStrength={mouseStrength}
       />
-    );
-  }
+    </Canvas>
+  );
 
   return (
-    <div
-      ref={containerRef}
-      className={className}
-      style={{
-        position: "absolute",
-        inset: 0,
-        zIndex: 0,
-        overflow: "hidden",
-      }}
-    >
-      <Canvas
-        dpr={Math.min(window.devicePixelRatio, 2)}
-        frameloop={isPageVisible ? "always" : "never"}
-        gl={{
-          antialias: false,
-          alpha: false,
-          powerPreference: "high-performance",
-        }}
-        camera={{ position: [0, 0, 1] }}
-        style={{ width: "100%", height: "100%" }}
-      >
-        <DotGridMesh
-          mouseTrailCanvas={mouseTrailCanvas}
-          mousePosition={mousePositionRef}
-          dotColor={dotColor}
-          bgColor={bgColor}
-          gridSize={gridSize}
-          dotSize={dotSize}
-          opacity={opacity}
-          mouseRadius={mouseRadius}
-        />
-      </Canvas>
-    </div>
+    <BackgroundPortal className={className}>
+      {content}
+    </BackgroundPortal>
   );
 }

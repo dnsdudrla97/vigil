@@ -1358,14 +1358,17 @@ export default function Page() {
 
   return (
     <main className={styles.main}>
-      {/* Base.org 스타일 동적 도트 배경 */}
+      {/* Vigil cloud background */}
       <DynamicDotBackground
-        dotColor="#ffffff"
-        bgColor="#000000"
-        gridSize={40}
-        dotSize={0.08}
-        opacity={0.25}
-        mouseRadius={0.25}
+        baseColor="#04060d"
+        cloudColor="#0c1d3a"
+        highlightColor="#4aa3ff"
+        accentColor="#0000ff"
+        density={0.7}
+        speed={0.2}
+        opacity={0.94}
+        contrast={1.35}
+        mouseStrength={0.3}
         className={styles.dynamicBackground}
       />
       <MiniKitReadyShell />

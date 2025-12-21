@@ -1,6 +1,6 @@
 /**
- * Base.org 스타일 도트 그리드 쉐이더
- * Codrops 튜토리얼 참고: https://tympanus.net/codrops/2024/10/31/how-to-code-a-subtle-shader-background-effect-with-react-three-fiber/
+ * Vigil cloud-style shader background.
+ * Inspired by Base.org motion while shifting to a moody cloud aesthetic.
  */
 
 export const vertexShader = /* glsl */ `
@@ -18,78 +18,86 @@ export const fragmentShader = /* glsl */ `
   uniform float uTime;
   uniform vec2 uResolution;
   uniform vec2 uMouse;
-  uniform float uMouseRadius;
-  uniform sampler2D uMouseTrail;
-  uniform float uGridSize;
-  uniform float uDotSize;
-  uniform vec3 uDotColor;
-  uniform vec3 uBgColor;
+  uniform vec3 uBaseColor;
+  uniform vec3 uCloudColor;
+  uniform vec3 uHighlightColor;
+  uniform vec3 uAccentColor;
   uniform float uOpacity;
+  uniform float uDensity;
+  uniform float uSpeed;
+  uniform float uContrast;
+  uniform float uMouseStrength;
   
   varying vec2 vUv;
   
-  // SDF for circle
-  float sdCircle(vec2 p, float r) {
-    return length(p) - r;
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
   
-  // Smooth step edge anti-aliasing
-  float aastep(float threshold, float value) {
-    float afwidth = length(vec2(dFdx(value), dFdy(value))) * 0.70710678118654752;
-    return smoothstep(threshold - afwidth, threshold + afwidth, value);
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+  
+  float fbm(vec2 p) {
+    float value = 0.0;
+    float amp = 0.5;
+    mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+    for (int i = 0; i < 5; i++) {
+      value += amp * noise(p);
+      p = rot * p * 2.02;
+      amp *= 0.5;
+    }
+    return value;
   }
   
   void main() {
     vec2 uv = vUv;
     vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
+    vec2 p = (uv - 0.5) * aspect * 2.0;
+    float t = uTime * uSpeed;
+    vec2 flow = vec2(t * 0.05, -t * 0.035);
+    p += flow;
     
-    // Grid cell coordinates
-    vec2 gridUV = uv * uGridSize * aspect;
-    vec2 cellUV = fract(gridUV) - 0.5;
-    vec2 cellId = floor(gridUV);
+    vec2 mouse = (uMouse - 0.5) * aspect * 2.0;
+    float distToMouse = length(p - mouse);
+    float mouseFalloff = exp(-distToMouse * 2.4) * uMouseStrength;
+    p += vec2(-mouse.y, mouse.x) * mouseFalloff * 0.2;
+    p += mouse * mouseFalloff * 0.08;
     
-    // Sample mouse trail texture for interaction
-    float trail = texture2D(uMouseTrail, uv).r;
+    vec2 q = vec2(
+      fbm(p * 0.9 + vec2(0.0, t * 0.2)),
+      fbm(p * 0.9 + vec2(4.2, 2.4) - t * 0.15)
+    );
+    vec2 r = vec2(
+      fbm(p * 1.6 + q * 1.4 + vec2(1.7, 9.2)),
+      fbm(p * 1.6 + q * 1.4 + vec2(8.3, 2.8))
+    );
     
-    // Calculate distance from mouse position
-    vec2 mouseUV = uMouse;
-    float mouseDist = length((uv - mouseUV) * aspect);
-    float mouseInfluence = smoothstep(uMouseRadius, 0.0, mouseDist);
+    float base = fbm(p * 2.0 + r * 1.4 - t * 0.22);
+    float detail = fbm(p * 4.5 + q * 1.7 + vec2(t * 0.35, -t * 0.28));
+    float n = mix(base, detail, 0.35);
+    float density = smoothstep(0.2 - uDensity * 0.18, 0.95, n);
+    density = pow(clamp(density, 0.0, 1.0), uContrast);
     
-    // Combine trail and direct mouse influence
-    float influence = max(trail * 0.8, mouseInfluence);
+    vec3 color = mix(uBaseColor, uCloudColor, density);
+    float highlight = pow(density, 2.0) + detail * 0.08;
+    color = mix(color, uHighlightColor, highlight);
     
-    // Dynamic dot size based on interaction - 마우스 근처에서 작아짐
-    float baseDotSize = uDotSize;
-    float dotSize = baseDotSize * (1.0 - influence * 0.7);
+    vec2 center = vec2(0.5, 0.5);
+    float centerDist = length((uv - center) * aspect);
+    float glow = exp(-centerDist * 3.5);
+    float iris = smoothstep(0.24, 0.0, abs(centerDist - 0.18));
+    color = mix(color, uAccentColor, glow * 0.28 + iris * 0.15);
     
-    // Draw dot using SDF
-    float d = sdCircle(cellUV, dotSize);
-    float dot = 1.0 - aastep(0.0, d);
-    
-    // Apply opacity variation based on position and interaction - 마우스 근처에서 투명해짐
-    float baseOpacity = uOpacity;
-    float opacity = baseOpacity * (1.0 - influence * 0.8);
-    
-    // Subtle animation
-    float wave = sin(cellId.x * 0.5 + cellId.y * 0.3 + uTime * 0.5) * 0.5 + 0.5;
-    opacity *= 0.8 + wave * 0.2;
-    
-    // Color mixing
-    vec3 color = mix(uBgColor, uDotColor, dot * opacity);
-    
-    // Radial gradient mask (fade edges)
-    vec2 center = uv - 0.5;
-    float radialMask = 1.0 - smoothstep(0.3, 0.8, length(center * aspect));
-    
-    // Top-to-bottom gradient
-    float verticalMask = smoothstep(0.0, 0.3, uv.y) * smoothstep(1.0, 0.7, uv.y);
-    
-    // Combined mask
-    float mask = radialMask * verticalMask;
-    
-    // Final color with mask
-    vec3 finalColor = mix(uBgColor, color, mask);
+    float vignette = smoothstep(1.0, 0.35, centerDist);
+    vec3 finalColor = mix(uBaseColor, color, uOpacity) * vignette;
     
     gl_FragColor = vec4(finalColor, 1.0);
   }
