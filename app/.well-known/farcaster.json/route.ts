@@ -7,9 +7,9 @@ export async function GET() {
   const noindex = process.env.MINIAPP_NOINDEX === "true";
 
   const accountAssociation = {
-    header: process.env.FARCASTER_ACCOUNT_ASSOCIATION_HEADER ?? "",
-    payload: process.env.FARCASTER_ACCOUNT_ASSOCIATION_PAYLOAD ?? "",
-    signature: process.env.FARCASTER_ACCOUNT_ASSOCIATION_SIGNATURE ?? "",
+    header: "eyJmaWQiOjE4OTU5MCwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDM3YjdFN0YwYjc1NzQ2NjQwOGZCMUREMmM3N2ZCYzEyZjVjNDRDNzQifQ",
+    payload: "eyJkb21haW4iOiJ2aWdpbC13ZWxkLnZlcmNlbC5hcHAifQ",
+    signature: "T9f8ALu24RbNPvz5Ggoyf/fq1k1gl3M/ZcNJ5oiSsgIPwGTs6LUWNe8WSminrTdCSWBmkKuotV4e36XuJAIedBw=",
   };
 
   return Response.json({
