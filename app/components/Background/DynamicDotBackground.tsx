@@ -15,6 +15,7 @@ const parseColor = (hex: string): [number, number, number] => {
 interface CloudPlaneProps {
   mousePosition: React.RefObject<{ x: number; y: number }>;
   mouseActive: React.MutableRefObject<boolean>;
+  onFrame?: () => void;
   baseColor?: string;
   cloudColor?: string;
   highlightColor?: string;
@@ -29,6 +30,7 @@ interface CloudPlaneProps {
 function CloudPlane({
   mousePosition,
   mouseActive,
+  onFrame,
   baseColor = "#04060d",
   cloudColor = "#0c1d3a",
   highlightColor = "#3c8aff",
@@ -72,6 +74,7 @@ function CloudPlane({
 
   useFrame((state) => {
     if (!materialRef.current) return;
+    if (onFrame) onFrame();
     materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
 
     if (mousePosition.current && mouseActive.current) {
@@ -125,9 +128,8 @@ function BackgroundPortal({ className, children }: { className?: string; childre
     const host = document.createElement("div");
     host.dataset.vigilBackground = "true";
     host.style.position = "fixed";
-    host.style.inset = "0";
-    host.style.width = "100%";
-    host.style.height = "100%";
+    host.style.top = "0";
+    host.style.left = "0";
     host.style.zIndex = "0";
     host.style.pointerEvents = "none";
     host.style.overflow = "hidden";
@@ -137,7 +139,22 @@ function BackgroundPortal({ className, children }: { className?: string; childre
     hostRef.current = host;
     setMounted(true);
 
+    const updateSize = () => {
+      const width = window.visualViewport?.width ?? window.innerWidth;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      host.style.width = `${Math.round(width)}px`;
+      host.style.height = `${Math.round(height)}px`;
+    };
+
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    window.addEventListener("orientationchange", updateSize);
+    window.visualViewport?.addEventListener("resize", updateSize);
+
     return () => {
+      window.removeEventListener("resize", updateSize);
+      window.removeEventListener("orientationchange", updateSize);
+      window.visualViewport?.removeEventListener("resize", updateSize);
       host.remove();
       hostRef.current = null;
       setMounted(false);
@@ -189,8 +206,13 @@ export default function DynamicDotBackground({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const mouseActiveRef = useRef(false);
   const [canvasKey, setCanvasKey] = useState(0);
+  const [dpr, setDpr] = useState(1);
+  const lastFrameRef = useRef(0);
   const handleContextLost = useCallback(() => {
     setCanvasKey((prev) => prev + 1);
+  }, []);
+  const handleFrame = useCallback(() => {
+    lastFrameRef.current = performance.now();
   }, []);
 
   useEffect(() => {
@@ -207,6 +229,23 @@ export default function DynamicDotBackground({
     return () => {
       if (media.removeEventListener) media.removeEventListener("change", update);
       else media.removeListener(update);
+    };
+  }, [isClient]);
+
+  useEffect(() => {
+    if (!isClient) return;
+    const updateDpr = () => {
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      setDpr(nextDpr);
+    };
+    updateDpr();
+    window.addEventListener("resize", updateDpr);
+    window.addEventListener("orientationchange", updateDpr);
+    window.visualViewport?.addEventListener("resize", updateDpr);
+    return () => {
+      window.removeEventListener("resize", updateDpr);
+      window.removeEventListener("orientationchange", updateDpr);
+      window.visualViewport?.removeEventListener("resize", updateDpr);
     };
   }, [isClient]);
 
@@ -257,6 +296,41 @@ export default function DynamicDotBackground({
     };
   }, [isClient, prefersReducedMotion]);
 
+  useEffect(() => {
+    if (!isClient || prefersReducedMotion) return;
+    let resizeTimeout = 0;
+    const handleResize = () => {
+      window.clearTimeout(resizeTimeout);
+      resizeTimeout = window.setTimeout(() => {
+        setCanvasKey((prev) => prev + 1);
+      }, 120);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
+    window.visualViewport?.addEventListener("resize", handleResize);
+    return () => {
+      window.clearTimeout(resizeTimeout);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
+    };
+  }, [isClient, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!isClient || prefersReducedMotion) return;
+    lastFrameRef.current = performance.now();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      const now = performance.now();
+      if (now - lastFrameRef.current > 1200) {
+        setCanvasKey((prev) => prev + 1);
+        lastFrameRef.current = now;
+      }
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isClient, prefersReducedMotion]);
+
   if (!isClient) return null;
 
   const content = prefersReducedMotion ? (
@@ -270,14 +344,14 @@ export default function DynamicDotBackground({
   ) : (
     <Canvas
       key={canvasKey}
-      dpr={Math.min(window.devicePixelRatio, 1)}
+      dpr={dpr}
       frameloop="always"
       gl={{
         antialias: false,
         alpha: false,
         depth: false,
         stencil: false,
-        powerPreference: "low-power",
+        powerPreference: "high-performance",
       }}
       camera={{ position: [0, 0, 1] }}
       style={{ width: "100%", height: "100%", display: "block" }}
@@ -286,6 +360,7 @@ export default function DynamicDotBackground({
       <CloudPlane
         mousePosition={mousePositionRef}
         mouseActive={mouseActiveRef}
+        onFrame={handleFrame}
         baseColor={baseColor}
         cloudColor={cloudColor}
         highlightColor={highlightColor}
