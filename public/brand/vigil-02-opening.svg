@@ -1,0 +1,36 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 눈의 본질: 열림
+    눈이 열린다는 것 = 인식의 시작
+    수평선이 갈라지며 빛이 들어온다
+  -->
+  
+  <defs>
+    <linearGradient id="dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#030303"/>
+      <stop offset="50%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#030303"/>
+    </linearGradient>
+    
+    <linearGradient id="light" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#dark)"/>
+  
+  <!-- 열린 틈 - 인식의 시작점 -->
+  <line x1="80" y1="256" x2="432" y2="256" 
+        stroke="url(#light)" stroke-width="6" 
+        stroke-linecap="round" filter="url(#glow2)"/>
+</svg>

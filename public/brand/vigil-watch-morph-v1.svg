@@ -1,0 +1,78 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - Watch v2.3
+    Morph-marks 스타일
+    살아있는 듯한 유기적 형태
+  -->
+  
+  <defs>
+    <!-- 유기적 배경 -->
+    <radialGradient id="morphBg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0c1222"/>
+      <stop offset="100%" stop-color="#030508"/>
+    </radialGradient>
+    
+    <!-- 유기적 링 그라데이션 -->
+    <linearGradient id="morphRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    
+    <!-- 코어 -->
+    <radialGradient id="morphCore" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#ccfbf1"/>
+      <stop offset="55%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </radialGradient>
+    
+    <filter id="morphGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="15" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="ringMorph">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    
+    <filter id="morphShadow">
+      <feDropShadow dx="0" dy="12" stdDeviation="28" flood-color="#14b8a6" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#morphBg)" filter="url(#morphShadow)"/>
+  
+  <g transform="translate(256, 256)">
+    
+    <!-- 유기적 외곽 - 약간 불규칙한 원 -->
+    <path d="M0 -135 
+             C75 -140, 140 -75, 135 0 
+             C140 75, 75 140, 0 135 
+             C-75 140, -140 75, -135 0 
+             C-140 -75, -75 -140, 0 -135 Z" 
+          fill="none" stroke="url(#morphRing)" stroke-width="5" 
+          filter="url(#ringMorph)"/>
+    
+    <!-- 중간 링 -->
+    <circle cx="0" cy="0" r="100" fill="none" 
+            stroke="#0d9488" stroke-width="2" opacity="0.4"/>
+    
+    <!-- 유기적 코어 형태 -->
+    <ellipse cx="0" cy="0" rx="55" ry="52" 
+             fill="url(#morphCore)" filter="url(#morphGlow)"/>
+    
+    <!-- 깊이 -->
+    <ellipse cx="2" cy="2" rx="20" ry="18" fill="#134e4a" opacity="0.5"/>
+    <circle cx="0" cy="0" r="8" fill="#042f2e"/>
+    
+    <!-- 반사 -->
+    <ellipse cx="-15" cy="-14" rx="11" ry="9" fill="white" opacity="0.95"/>
+    <circle cx="7" cy="-6" r="4" fill="white" opacity="0.5"/>
+    
+  </g>
+</svg>

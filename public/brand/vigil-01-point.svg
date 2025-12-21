@@ -1,0 +1,34 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 
+    VIGIL - 눈의 본질: 원초적 형태
+    눈의 가장 원초적인 형태는 "점"이다.
+    모든 것을 보는 하나의 점.
+    그것이 바로 의식이다.
+  -->
+  
+  <defs>
+    <radialGradient id="void" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <radialGradient id="awareness" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </radialGradient>
+    
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#void)"/>
+  
+  <!-- 하나의 점. 의식. 깨어있음. -->
+  <circle cx="256" cy="256" r="80" fill="url(#awareness)" filter="url(#glow)"/>
+</svg>

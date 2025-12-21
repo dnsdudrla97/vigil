@@ -1,0 +1,56 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 깨어남
+    닫힌 눈이 열리는 순간
+    위아래 선이 벌어지며 중심이 드러난다
+  -->
+  
+  <defs>
+    <radialGradient id="bgAwake" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0c0c10"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <linearGradient id="lid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e40af" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e40af" stop-opacity="0.3"/>
+    </linearGradient>
+    
+    <radialGradient id="coreAwake" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    
+    <filter id="lidGlow">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    
+    <filter id="awakeGlow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bgAwake)"/>
+  
+  <g transform="translate(256, 256)">
+    <!-- 위 눈꺼풀 -->
+    <path d="M-170 0 Q0 -60 170 0" 
+          fill="none" stroke="url(#lid)" stroke-width="3" 
+          stroke-linecap="round" filter="url(#lidGlow)"/>
+    
+    <!-- 아래 눈꺼풀 -->
+    <path d="M-170 0 Q0 60 170 0" 
+          fill="none" stroke="url(#lid)" stroke-width="3" 
+          stroke-linecap="round" filter="url(#lidGlow)"/>
+    
+    <!-- 깨어난 의식 -->
+    <circle cx="0" cy="0" r="50" fill="url(#coreAwake)" filter="url(#awakeGlow)"/>
+  </g>
+</svg>

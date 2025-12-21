@@ -1,0 +1,123 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - Watch v2.0
+    3D Glass + Smooth Atmospheric
+    원 안의 점, 깊이감 있는 유리 질감
+  -->
+  
+  <defs>
+    <!-- 배경 그라데이션 - 깊은 공간감 -->
+    <radialGradient id="bgDeep" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="60%" stop-color="#0a0f1a"/>
+      <stop offset="100%" stop-color="#020409"/>
+    </radialGradient>
+    
+    <!-- 외곽 링 - 3D 유리 효과 -->
+    <linearGradient id="ringOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="30%" stop-color="#3b82f6"/>
+      <stop offset="70%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    
+    <!-- 내부 링 하이라이트 -->
+    <linearGradient id="ringHighlight" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.6"/>
+    </linearGradient>
+    
+    <!-- 동공 - 발광 코어 -->
+    <radialGradient id="coreGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="80%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </radialGradient>
+    
+    <!-- 깊이 그라데이션 -->
+    <radialGradient id="depth" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </radialGradient>
+    
+    <!-- 글로우 효과 -->
+    <filter id="coreGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="ringGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="innerShadow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    
+    <!-- 그림자 -->
+    <filter id="dropShadow">
+      <feDropShadow dx="0" dy="15" stdDeviation="25" flood-color="#0ea5e9" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- 베이스 -->
+  <rect width="512" height="512" rx="96" fill="url(#bgDeep)" filter="url(#dropShadow)"/>
+  
+  <g transform="translate(256, 256)">
+    
+    <!-- 외곽 링 - 3D 효과 -->
+    <!-- 백 링 (그림자) -->
+    <circle cx="3" cy="5" r="130" fill="none" 
+            stroke="#0a1628" stroke-width="18" opacity="0.5"/>
+    
+    <!-- 메인 링 -->
+    <circle cx="0" cy="0" r="130" fill="none" 
+            stroke="url(#ringOuter)" stroke-width="14" 
+            filter="url(#ringGlow)"/>
+    
+    <!-- 하이라이트 링 -->
+    <circle cx="0" cy="0" r="130" fill="none" 
+            stroke="url(#ringHighlight)" stroke-width="8"/>
+    
+    <!-- 상단 하이라이트 아크 -->
+    <path d="M-90 -95 A130 130 0 0 1 90 -95" 
+          fill="none" stroke="white" stroke-width="3" 
+          stroke-linecap="round" opacity="0.25"/>
+    
+    <!-- 내부 서브틀 링 -->
+    <circle cx="0" cy="0" r="105" fill="none" 
+            stroke="#1e40af" stroke-width="1" opacity="0.3"/>
+    
+    <!-- 코어 (동공) -->
+    <!-- 코어 그림자 -->
+    <circle cx="2" cy="4" r="55" fill="#082f49" opacity="0.6"/>
+    
+    <!-- 메인 코어 -->
+    <circle cx="0" cy="0" r="55" fill="url(#coreGrad)" filter="url(#coreGlow)"/>
+    
+    <!-- 코어 깊이 -->
+    <circle cx="0" cy="0" r="22" fill="url(#depth)" opacity="0.6"/>
+    <circle cx="0" cy="0" r="10" fill="#041e30"/>
+    
+    <!-- 반사광 -->
+    <circle cx="-18" cy="-18" r="12" fill="white" opacity="0.95"/>
+    <circle cx="8" cy="-8" r="5" fill="white" opacity="0.5"/>
+    
+  </g>
+  
+  <!-- 미세 테두리 -->
+  <rect x="1" y="1" width="510" height="510" rx="96" 
+        fill="none" stroke="#1e3a8a" stroke-width="1" opacity="0.15"/>
+</svg>

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMiniKit } from "@coinbase/onchainkit/minikit";
 import styles from "./page.module.css";
-import { APP_CONFIG, DEFAULT_SCAN_INPUT } from "@/lib/appConfig";
 import { DynamicDotBackground } from "./components/Background";
+import { ShareButton } from "./components/ShareButton";
 
 type CheckLevel = "pass" | "warn" | "fail";
 
@@ -324,7 +324,7 @@ function validateAppSite(value: string): { ok: true; domain: string } | { ok: fa
   
   // 금지: 전체 URL 입력 시도
   if (/^https?:\/\//i.test(trimmed)) {
-    return { ok: false, error: "Enter only the domain (e.g., play.game.com), not the full URL." };
+    return { ok: false, error: "Enter only the domain (e.g., zer0luck.kr), not the full URL." };
   }
   
   // 금지: base.app 포함
@@ -335,7 +335,7 @@ function validateAppSite(value: string): { ok: true; domain: string } | { ok: fa
   // 허용: 도메인 형식 (example.com, sub.example.com 등)
   const domainPattern = /^[a-zA-Z0-9][a-zA-Z0-9-]*\.[a-zA-Z0-9-.]+$/;
   if (!domainPattern.test(trimmed)) {
-    return { ok: false, error: "Invalid domain format. Example: play.game.com" };
+    return { ok: false, error: "Invalid domain format. Example: zer0luck.kr" };
   }
   
   return { ok: true, domain: trimmed };
@@ -349,9 +349,9 @@ export default function Page() {
     if (!isFrameReady) setFrameReady();
   }, [isFrameReady, setFrameReady]);
 
-  // app_site 부분만 저장 (예: "play.game.com")
+  // app_site 부분만 저장 (예: "zer0luck.kr")
   const [appSite, setAppSite] = useState("");
-  // 전체 URL은 computed (예: "https://base.app/app/play.game.com")
+  // 전체 URL은 computed (예: "https://base.app/app/zer0luck.kr")
   const input = appSite ? `${BASE_APP_PREFIX}${appSite}` : "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -789,8 +789,8 @@ export default function Page() {
       }
 
       if (hasAssoc) {
-        const header = parseBase64UrlJson(assoc.header);
-        const payload = parseBase64UrlJson(assoc.payload);
+        const header = parseBase64UrlJson(assoc.header as string);
+        const payload = parseBase64UrlJson(assoc.payload as string);
         if (!header || !payload) {
           checks.push({
             id: "association_decode",
@@ -1443,7 +1443,7 @@ export default function Page() {
           {error && <div className={styles.scannerHeroError}>{error}</div>}
 
           <p className={styles.scannerHeroNote}>
-            We don't store what you enter. Analysis runs in your browser.
+            We don&apos;t store what you enter. Analysis runs in your browser.
           </p>
         </div>
       </section>
@@ -1461,6 +1461,11 @@ export default function Page() {
               <div className={styles.resultsSummaryMeta}>
                 <span className={styles.mono}>{summary.origin}</span>
               </div>
+            </div>
+
+            {/* Share action bar */}
+            <div className={styles.resultsActions}>
+              <ShareButton summary={summary} />
             </div>
 
             {summary.source === "base_app" && (
