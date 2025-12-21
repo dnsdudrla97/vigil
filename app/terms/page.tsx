@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import styles from "./terms.module.css";
 
 const LAST_UPDATED = "2025-12-22";
@@ -12,9 +13,9 @@ export default function TermsPage() {
   return (
     <main className={styles.main}>
       <div className={styles.container}>
-        <a className={styles.backLink} href="/" aria-label="Back to scanner">
+        <Link className={styles.backLink} href="/" aria-label="Back to scanner">
           Back to Scan
-        </a>
+        </Link>
 
         <header className={styles.header}>
           <p className={styles.kicker}>vigil</p>
@@ -25,7 +26,7 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2>1. Service Overview</h2>
           <p>
-            vigil (the "Service") analyzes publicly available mini app manifests and
+            vigil (the &quot;Service&quot;) analyzes publicly available mini app manifests and
             related page signals based on a URL you provide. Results are informational
             only and do not constitute security, legal, or investment advice.
           </p>
@@ -104,7 +105,7 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2>9. Disclaimer and Limitation of Liability</h2>
           <p>
-            The Service is provided "as is" without warranties of any kind. To the
+            The Service is provided &quot;as is&quot; without warranties of any kind. To the
             maximum extent permitted by law, we disclaim liability for losses arising
             from your use of the Service.
           </p>

@@ -134,7 +134,6 @@ function BackgroundPortal({ className, children }: { className?: string; childre
     host.style.pointerEvents = "none";
     host.style.overflow = "hidden";
     host.style.transform = "translateZ(0)";
-    if (className) host.className = className;
     document.body.appendChild(host);
     hostRef.current = host;
     setMounted(true);
