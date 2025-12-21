@@ -378,14 +378,6 @@
   color: #717886;
 }
 
-/* Results actions bar - Share button etc */
-.resultsActions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 0;
-}
-
 @media (max-width: 640px) {
   .topScanForm {
     flex-wrap: wrap;

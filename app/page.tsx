@@ -8,11 +8,6 @@ const DynamicDotBackground = dynamic(() => import("./components/Background/Dynam
   ssr: false,
 });
 
-const OnchainKitShell = dynamic(() => import("./components/OnchainKitShell"), {
-  ssr: false,
-  loading: () => null,
-});
-
 const MiniKitReadyShell = dynamic(() => import("./components/MiniKitReadyShell"), {
   ssr: false,
   loading: () => null,
@@ -1687,11 +1682,6 @@ export default function Page() {
               <div className={styles.resultsSummaryMeta}>
                 <span className={styles.mono}>{summary.origin}</span>
               </div>
-            </div>
-
-            {/* Share action bar */}
-            <div className={styles.resultsActions}>
-              <OnchainKitShell summary={summary} />
             </div>
 
             {summary.source === "base_app" && (
