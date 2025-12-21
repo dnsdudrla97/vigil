@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { APP_CONFIG, getRootUrl } from "@/lib/appConfig";
-import { Providers } from "./providers";
 import "./globals.css";
 
 const rootUrl = getRootUrl();
@@ -47,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );

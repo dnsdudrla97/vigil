@@ -135,6 +135,8 @@ export default function DynamicDotBackground({
   const containerRef = useRef<HTMLDivElement>(null);
   const mousePositionRef = useRef({ x: 0.5, y: 0.5 });
   const [isClient, setIsClient] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(true);
 
   const { canvas: mouseTrailCanvas, updateMouse, setActive } = useMouseTrail({
     width: 256,
@@ -148,9 +150,32 @@ export default function DynamicDotBackground({
     setIsClient(true);
   }, []);
 
-  // 마우스 이벤트 핸들러 - window 레벨에서 감지
+  // Respect reduced motion and avoid rendering heavy effects when enabled
   useEffect(() => {
     if (!isClient) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPrefersReducedMotion(media.matches);
+    update();
+    if (media.addEventListener) media.addEventListener("change", update);
+    else media.addListener(update);
+    return () => {
+      if (media.removeEventListener) media.removeEventListener("change", update);
+      else media.removeListener(update);
+    };
+  }, [isClient]);
+
+  // Pause the render loop when the tab is hidden
+  useEffect(() => {
+    if (!isClient) return;
+    const handleVisibility = () => setIsPageVisible(document.visibilityState === "visible");
+    handleVisibility();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [isClient]);
+
+  // 마우스 이벤트 핸들러 - window 레벨에서 감지
+  useEffect(() => {
+    if (!isClient || prefersReducedMotion) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       // 전체 윈도우 기준으로 정규화
@@ -191,9 +216,9 @@ export default function DynamicDotBackground({
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [isClient, updateMouse, setActive]);
+  }, [isClient, prefersReducedMotion, updateMouse, setActive]);
 
-  if (!isClient) {
+  if (!isClient || prefersReducedMotion) {
     // SSR fallback - 정적 배경
     return (
       <div
@@ -221,6 +246,7 @@ export default function DynamicDotBackground({
     >
       <Canvas
         dpr={Math.min(window.devicePixelRatio, 2)}
+        frameloop={isPageVisible ? "always" : "never"}
         gl={{
           antialias: false,
           alpha: false,

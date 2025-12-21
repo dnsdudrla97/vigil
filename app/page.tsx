@@ -1,10 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMiniKit } from "@coinbase/onchainkit/minikit";
+import dynamic from "next/dynamic";
 import styles from "./page.module.css";
-import { DynamicDotBackground } from "./components/Background";
-import { ShareButton } from "./components/ShareButton";
+
+const DynamicDotBackground = dynamic(() => import("./components/Background/DynamicDotBackground"), {
+  ssr: false,
+});
+
+const OnchainKitShell = dynamic(() => import("./components/OnchainKitShell"), {
+  ssr: false,
+  loading: () => null,
+});
+
+const MiniKitReadyShell = dynamic(() => import("./components/MiniKitReadyShell"), {
+  ssr: false,
+  loading: () => null,
+});
 
 type CheckLevel = "pass" | "warn" | "fail";
 
@@ -342,12 +354,7 @@ function validateAppSite(value: string): { ok: true; domain: string } | { ok: fa
 }
 
 export default function Page() {
-  const { isFrameReady, setFrameReady } = useMiniKit();
   const inputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    if (!isFrameReady) setFrameReady();
-  }, [isFrameReady, setFrameReady]);
 
   // app_site 부분만 저장 (예: "zer0luck.kr")
   const [appSite, setAppSite] = useState("");
@@ -1361,6 +1368,7 @@ export default function Page() {
         mouseRadius={0.25}
         className={styles.dynamicBackground}
       />
+      <MiniKitReadyShell />
 
       {/* 상단 미니 스캔 바 - 결과 있을 때만 표시 */}
       <div className={`${styles.topScanBar} ${showResults ? styles.topScanBarVisible : ""}`}>
@@ -1465,7 +1473,7 @@ export default function Page() {
 
             {/* Share action bar */}
             <div className={styles.resultsActions}>
-              <ShareButton summary={summary} />
+              <OnchainKitShell summary={summary} />
             </div>
 
             {summary.source === "base_app" && (

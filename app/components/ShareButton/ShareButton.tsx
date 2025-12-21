@@ -4,7 +4,7 @@ import { useComposeCast } from "@coinbase/onchainkit/minikit";
 import { useCallback, useMemo, useState, useRef, useEffect } from "react";
 import styles from "./ShareButton.module.css";
 
-type ScanSummary = {
+export type ScanSummary = {
   input: string;
   source: "direct" | "base_app";
   baseAppUrl?: string;
