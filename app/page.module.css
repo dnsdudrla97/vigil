@@ -407,7 +407,7 @@
   }
 
   .resultsContainer {
-    padding-top: 112px;
+    padding-top: calc(160px + env(safe-area-inset-top));
   }
 }
 
@@ -424,6 +424,7 @@
     height: auto;
     flex-wrap: wrap;
     padding: 6px 12px;
+    align-items: stretch;
   }
 
   .scannerInputPrefix {
@@ -435,6 +436,8 @@
   .scannerHeroInput {
     padding: 6px 0 10px;
     font-size: 0.95rem;
+    width: 100%;
+    flex: 1 0 100%;
   }
 
   .scannerHeroButton {
@@ -448,6 +451,10 @@
 
   .getPill {
     padding: 6px 10px;
+  }
+
+  .resultsContainer {
+    padding-top: calc(176px + env(safe-area-inset-top));
   }
 }
 
