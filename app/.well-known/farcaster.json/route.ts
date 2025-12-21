@@ -3,7 +3,8 @@ import { APP_CONFIG, getRootUrl } from "@/lib/appConfig";
 export async function GET() {
   const rootUrl = getRootUrl();
   const iconUrl = new URL(APP_CONFIG.iconUrl, rootUrl).toString();
-  const heroImageUrl = new URL("/brand/vigil-logo-5.svg", rootUrl).toString();
+  const heroImageUrl = new URL("/brand/vigil-hero-1200x630.png", rootUrl).toString();
+  const ogImageUrl = new URL("/brand/vigil-og-1200x630.png", rootUrl).toString();
   const noindex = process.env.MINIAPP_NOINDEX === "true";
 
   const accountAssociation = {
@@ -30,7 +31,7 @@ export async function GET() {
       tagline: "Scan before you approve",
       ogTitle: APP_CONFIG.name,
       ogDescription: "Scan mini apps and review risky signals before approving transactions.",
-      ogImageUrl: heroImageUrl,
+      ogImageUrl,
       canonicalDomain: new URL(rootUrl).hostname,
       requiredChains: ["eip155:8453"],
       requiredCapabilities: ["actions.ready"],

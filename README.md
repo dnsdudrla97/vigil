@@ -1,4 +1,4 @@
-# Mini App Safety Scanner (MVP)
+# vigil
 
 A wallet-free **Mini App safety checker**.
 Enter a Mini App URL to fetch its manifest and score common risky signals.

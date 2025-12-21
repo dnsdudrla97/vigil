@@ -4,7 +4,7 @@ import "./globals.css";
 
 const rootUrl = getRootUrl();
 const iconUrl = new URL(APP_CONFIG.iconUrl, rootUrl).toString();
-const ogImageUrl = new URL("/brand/vigil-logo-5.svg", rootUrl).toString();
+const ogImageUrl = new URL("/brand/vigil-og-1200x630.png", rootUrl).toString();
 
 export const metadata: Metadata = {
   title: APP_CONFIG.name,

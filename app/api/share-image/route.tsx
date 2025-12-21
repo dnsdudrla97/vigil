@@ -286,7 +286,7 @@ export async function GET(request: NextRequest) {
                       display: "flex",
                     }}
                   >
-                    Mini App Safety Scanner
+                    vigil
                   </div>
                 </div>
               </div>
