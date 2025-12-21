@@ -58,6 +58,7 @@ export async function GET(request: NextRequest) {
   const highRiskCaps = parseInt(searchParams.get("highRiskCaps") || "0", 10);
   const heroUrl = searchParams.get("heroUrl") || "";
   const iconUrl = searchParams.get("iconUrl") || "";
+  const logoUrl = new URL("/brand/vigil-logo-5.svg", request.url).toString();
 
   const riskColor = getRiskColor(level);
   const riskLabel = getRiskLabel(level);
@@ -237,16 +238,29 @@ export async function GET(request: NextRequest) {
             {/* Header */}
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                {/* Base logo placeholder */}
                 <div
                   style={{
                     width: "40px",
                     height: "40px",
-                    backgroundColor: colors.blue,
+                    backgroundColor: "rgba(50, 53, 61, 0)",
                     borderRadius: "8px",
                     display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
                   }}
-                />
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logoUrl}
+                    alt=""
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
                 <div
                   style={{
                     display: "flex",

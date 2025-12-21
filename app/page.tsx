@@ -233,6 +233,29 @@ const MINIAPP_CATEGORIES = new Set([
   "art-creativity",
 ]);
 
+const SENSITIVE_TEXT_PATTERNS = [
+  "seed phrase",
+  "recovery phrase",
+  "backup phrase",
+  "private key",
+  "secret key",
+  "mnemonic",
+  "wallet backup",
+  "passphrase",
+  "12-word",
+  "24-word",
+];
+
+const SENSITIVE_INPUT_TOKENS = [
+  "seed",
+  "mnemonic",
+  "recovery",
+  "private",
+  "secret",
+  "passphrase",
+  "backup",
+];
+
 const STAGING_HOST_HINTS = ["localhost", "127.0.0.1", "vercel.app", "netlify.app", "ngrok", "trycloudflare.com", "staging", "dev", "test"];
 
 function isValidHexColor(value: string): boolean {
@@ -445,25 +468,12 @@ export default function Page() {
 
       const manifestRes = await fetchViaProxy(manifestUrl);
       if (!manifestRes.ok) {
-        checks.push({
-          id: "manifest_fetch",
-          title: "Manifest fetch",
-          level: "fail",
-          detail: manifestRes.error,
-          points: 25,
-        });
-        points += 25;
-        setSummary({
-          input,
-          source: derived.source,
-          baseAppUrl: derived.baseAppUrl,
-          origin,
-          manifestUrl,
-          manifestType: "unknown",
-          score: clamp(points, 0, 100),
-          level: riskLevel(points),
-          checks,
-        });
+        setError("Not a mini app. Unable to fetch farcaster.json manifest.");
+        return;
+      }
+
+      if (manifestRes.status === 404 || manifestRes.status === 410) {
+        setError("Not a mini app. farcaster.json manifest not found.");
         return;
       }
 
@@ -539,25 +549,7 @@ export default function Page() {
         manifestJson = JSON.parse(manifestRes.body) as unknown;
         checks.push({ id: "manifest_parse", title: "Parse manifest JSON", level: "pass", points: 0 });
       } catch {
-        checks.push({
-          id: "manifest_parse",
-          title: "Parse manifest JSON",
-          level: "fail",
-          detail: `JSON parse failed (status ${manifestRes.status}, content-type ${manifestRes.contentType || "unknown"}).`,
-          points: 25,
-        });
-        points += 25;
-        setSummary({
-          input,
-          source: derived.source,
-          baseAppUrl: derived.baseAppUrl,
-          origin,
-          manifestUrl,
-          manifestType: "unknown",
-          score: clamp(points, 0, 100),
-          level: riskLevel(points),
-          checks,
-        });
+        setError("Not a mini app. farcaster.json manifest is missing or invalid.");
         return;
       }
 
@@ -1077,6 +1069,92 @@ export default function Page() {
           try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlRes.body, "text/html");
+            const textContent = (doc.body?.textContent || "").toLowerCase();
+            const keywordHits = SENSITIVE_TEXT_PATTERNS.filter((pattern) => textContent.includes(pattern));
+            const inputs = Array.from(doc.querySelectorAll("input"));
+            let sensitiveInput = false;
+            let hasPasswordField = false;
+            inputs.forEach((input) => {
+              const type = (input.getAttribute("type") || "").toLowerCase();
+              if (type === "password") hasPasswordField = true;
+              const tokens = [
+                input.getAttribute("name"),
+                input.getAttribute("id"),
+                input.getAttribute("placeholder"),
+                input.getAttribute("aria-label"),
+                input.getAttribute("autocomplete"),
+              ]
+                .filter((value): value is string => typeof value === "string" && value.length > 0)
+                .join(" ")
+                .toLowerCase();
+              if (SENSITIVE_INPUT_TOKENS.some((token) => tokens.includes(token))) {
+                sensitiveInput = true;
+              }
+            });
+
+            if (sensitiveInput) {
+              checks.push({
+                id: "phishing_inputs",
+                title: "Sensitive input fields",
+                level: "fail",
+                detail: "Detected input fields that may request seed phrases or private keys.",
+                points: 30,
+              });
+              points += 30;
+            } else if (keywordHits.length > 0) {
+              checks.push({
+                id: "phishing_keywords",
+                title: "Sensitive keywords",
+                level: "warn",
+                detail: `Found keyword${keywordHits.length > 1 ? "s" : ""}: ${keywordHits.slice(0, 4).join(", ")}.`,
+                points: 15,
+              });
+              points += 15;
+            } else if (hasPasswordField) {
+              checks.push({
+                id: "password_fields",
+                title: "Password inputs",
+                level: "warn",
+                detail: "Page contains password fields. Verify this is expected.",
+                points: 6,
+              });
+              points += 6;
+            }
+
+            const forms = Array.from(doc.querySelectorAll("form[action]"));
+            const crossOriginForms: string[] = [];
+            const nonHttpsForms: string[] = [];
+            const invalidForms: string[] = [];
+            forms.forEach((form) => {
+              const action = (form.getAttribute("action") || "").trim();
+              if (!action || action === "#") return;
+              if (/^(mailto|tel):/i.test(action)) return;
+              const resolved = resolveHttpUrl(action, htmlRes.finalUrl);
+              if (!resolved) {
+                invalidForms.push(action);
+                return;
+              }
+              if (!resolved.startsWith("https://")) nonHttpsForms.push(resolved);
+              try {
+                if (new URL(resolved).origin !== homeOrigin) crossOriginForms.push(resolved);
+              } catch {
+                invalidForms.push(action);
+              }
+            });
+            if (crossOriginForms.length > 0 || nonHttpsForms.length > 0 || invalidForms.length > 0) {
+              const issues: string[] = [];
+              if (crossOriginForms.length > 0) issues.push(`${crossOriginForms.length} cross-origin`);
+              if (nonHttpsForms.length > 0) issues.push(`${nonHttpsForms.length} non-HTTPS`);
+              if (invalidForms.length > 0) issues.push(`${invalidForms.length} invalid`);
+              checks.push({
+                id: "form_actions",
+                title: "Form action targets",
+                level: "warn",
+                detail: `Potentially risky form targets: ${issues.join(", ")}.`,
+                points: 10,
+              });
+              points += 10;
+            }
             const refresh = doc.querySelector('meta[http-equiv="refresh"]');
             const refreshContent = refresh?.getAttribute("content");
             if (refreshContent) {
@@ -1413,9 +1491,9 @@ export default function Page() {
         <div className={styles.scannerHeroContent}>
           <img
             className={styles.scannerHeroLogo}
-            src="/brand/base-basemark-blue.png"
-            width={64}
-            height={64}
+            src="/brand/vigil-logo-5.svg"
+            width={256}
+            height={256}
             alt=""
             aria-hidden="true"
           />

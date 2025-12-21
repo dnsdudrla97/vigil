@@ -192,8 +192,8 @@
 }
 
 .scannerHeroLogo {
-  width: 64px;
-  height: 64px;
+  width: 256px;
+  height: 256px;
   margin-bottom: 8px;
 }
 
@@ -257,12 +257,14 @@
   font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
   color: #717886;
   white-space: nowrap;
+  flex-shrink: 0;
   user-select: none;
   pointer-events: none;
 }
 
 .scannerHeroInput {
   flex: 1;
+  min-width: 0;
   height: 100%;
   padding: 0 16px 0 4px;
   font-size: 1rem;

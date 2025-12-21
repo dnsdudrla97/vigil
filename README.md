@@ -41,13 +41,18 @@ npm run dev
 Recommended env vars:
 
 - `NEXT_PUBLIC_URL` — deploy domain (e.g., `https://your-domain.com`)
+- `NEXT_PUBLIC_ONCHAINKIT_API_KEY` — required for Base App sharing
+- `FARCASTER_ACCOUNT_ASSOCIATION_HEADER` / `FARCASTER_ACCOUNT_ASSOCIATION_PAYLOAD` / `FARCASTER_ACCOUNT_ASSOCIATION_SIGNATURE` — from Base Build verification
+- `MINIAPP_NOINDEX` — set `false` for production indexing
 
 ## Publish as Mini App
 
 1. Deploy on HTTPS (e.g., Vercel)
 2. Verify `https://<domain>/.well-known/farcaster.json` is reachable
-3. Generate `accountAssociation` in Base Build and add it to your manifest
-4. Test in Base App
+3. Disable Vercel Deployment Protection so Base Build can fetch your manifest
+4. Generate `accountAssociation` in Base Build and add it via env vars
+5. Set `MINIAPP_NOINDEX=false` for production indexing
+6. Test in Base App
 
 ## Security notes
 

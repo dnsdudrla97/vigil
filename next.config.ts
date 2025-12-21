@@ -9,6 +9,7 @@ const withBundleAnalyzer: (config: NextConfig) => NextConfig =
     : (config) => config;
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: __dirname,
   webpack: (config) => {
     config.externals.push("pino-pretty", "lokijs", "encoding");
     config.resolve = config.resolve || {};

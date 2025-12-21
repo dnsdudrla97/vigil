@@ -1,7 +1,7 @@
 export const APP_CONFIG = {
   name: "Mini App Safety Scanner",
   description: "Scan a mini app URL for risky signals. No wallet required.",
-  iconUrl: "/brand/base-square-blue.png",
+  iconUrl: "/brand/vigil-logo-5.svg",
   splashBackgroundColor: "#ffffff",
 } as const;
 
