@@ -424,6 +424,26 @@
   border-top: 1px solid #32353D;
 }
 
+@media (max-width: 420px) {
+  .modal {
+    max-width: 100%;
+  }
+
+  .modalBody {
+    padding: 16px;
+  }
+
+  .modalFooter {
+    flex-direction: column;
+  }
+
+  .copyButton,
+  .confirmButton {
+    flex: none;
+    width: 100%;
+  }
+}
+
 .copyButton {
   display: flex;
   align-items: center;
