@@ -117,6 +117,12 @@
   border-bottom: 1px solid #32353D;
 }
 
+.modalTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .modalTitle {
   margin: 0;
   font-size: 1.125rem;

@@ -1,0 +1,54 @@
+# Network Fees
+
+> Documentation about network fees on Base. This page covers details of the two-component cost system involving L2 execution fees and L1 security fees, and offers insights on fee variations and cost-saving strategies.
+
+# Fees
+
+## How do network fees on Base work?
+
+Every Base transaction consists of two costs: an L2 (execution) fee and an L1
+(security) fee. The L2 fee is the cost to execute your transaction on the L2,
+and the L1 fee is the estimated cost to publish the transaction on the L1.
+Typically the L1 security fee is higher than the L2 execution fee.
+
+The L1 fee will vary depending on the amount of transactions on the L1. If the
+timing of your transaction is flexible, you can save costs by submitting
+transactions during periods of lower gas on the L1 (for example, over the
+weekend)
+
+Similarly, the L2 fee can increase and decrease depending on how many
+transactions are being submitted to the L2. This adjustment mechanism has the
+same implementation as the L1; you can read more about it
+[here](https://help.coinbase.com/en/coinbase/getting-started/crypto-education/eip-1559).
+
+For additional details about fee calculation on Base, please refer to the
+[op-stack developer
+documentation](https://docs.optimism.io/stack/transactions/fees).
+
+## Minimum Base Fee
+
+As part of the [Jovian upgrade], Base introduced a minimum base fee. This feature sets a floor for the L2 base fee, preventing it from dropping to extremely low levels during periods of low network activity.
+
+The minimum base fee for Base Mainnet is 500,000 wei (0.0005 gwei). This value may be periodically adjusted as we gather data on how it affects the chain. For reference, a minimum base fee of 0.0005 gwei results in a cost of approximately 0.015 cents for a typical transaction at an ETH price of \$3000.
+
+### Benefits
+
+* **Faster Transaction Inclusion**: Previously, when low activity caused the base fee to drop very low, spikes in demand could lead to extended periods of congestion before fees rose enough to clear the backlog. With a minimum base fee, transactions are typically included more quickly without users needing to manually adjust priority fees.
+* **More Predictable Fees**: During normal operation, the base fee will remain at or near the minimum. During congestion, the base fee rises above the minimum. This creates a more predictable fee structure similar to surge pricing.
+* **Spam Prevention**: Extremely low fees can incentivize spam transactions that don't provide value to the network. The minimum base fee helps price out such activity while keeping fees affordable for legitimate use.
+
+### Current Configuration
+
+| Network      | Minimum Base Fee          |
+| ------------ | ------------------------- |
+| Base Mainnet | 500,000 wei (0.0005 gwei) |
+| Base Sepolia | 200,000 wei (0.0002 gwei) |
+
+See the [Configuration Changelog](/base-chain/network-information/configuration-changelog) for a history of changes to the minimum base fee and other network parameters.
+
+[Jovian upgrade]: https://docs.optimism.io/notices/upgrade-17
+
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.base.org/llms.txt

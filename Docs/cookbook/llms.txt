@@ -1,0 +1,43 @@
+# https://docs.base.org/cookbook/llms.txt
+
+## Cookbook Documentation
+
+> Practical, taskâoriented guides for building on Base: use cases, AI workflows, and MiniKit quickstarts.
+
+## Use Cases
+- [Onboard Any User](https://docs.base.org/cookbook/onboard-any-user.md) â Reduce friction and improve conversion
+- [Accept Crypto Payments](https://docs.base.org/cookbook/accept-crypto-payments.md) â Add payments flows
+- [Launch AI Agents](https://docs.base.org/cookbook/launch-ai-agents.md) â Ship messaging agents
+- [Launch Tokens](https://docs.base.org/cookbook/launch-tokens.md) â Responsible token launch patterns
+- [Deploy a Chain](https://docs.base.org/cookbook/deploy-a-chain.md) â OP Stack deployment guide
+- [Onchain Social](https://docs.base.org/cookbook/onchain-social.md) â Social growth mechanics
+- [DeFi Your App](https://docs.base.org/cookbook/defi-your-app.md) â Financial features
+- [Go Gasless](https://docs.base.org/cookbook/go-gasless.md) â Sponsor user gas
+- [Base App Coins](https://docs.base.org/cookbook/base-app-coins.md) â Coins in Base App
+- [Testing Onchain Apps](https://docs.base.org/cookbook/testing-onchain-apps.md) â Testing strategies
+
+## Build with AI
+- [AI Prompting](https://docs.base.org/cookbook/ai-prompting.md) â Prompt patterns
+- [Base Builder MCP](https://docs.base.org/cookbook/base-builder-mcp.md) â Build-on-Base MCP guide
+
+## Vibe Code a Mini App
+- [Foundations](https://docs.base.org/cookbook/introduction-to-mini-apps.md) â Mini Apps concepts
+- [AI Fundamentals](https://docs.base.org/cookbook/ai-powered-development-fundamentals.md) â AI workflows
+- [Prompt Engineering](https://docs.base.org/cookbook/mastering-ai-prompt-engineering.md) â Advanced prompting
+- [Docs & Reading](https://docs.base.org/cookbook/essential-documentation-resources.md) â Reading workflows
+- [AIâAssisted Reading](https://docs.base.org/cookbook/ai-assisted-documentation-reading.md) â Faster comprehension
+- [Successful MiniApps in TBA](https://docs.base.org/cookbook/successful-miniapps-in-tba.md) â Patterns
+- [Build with Prompt](https://docs.base.org/cookbook/minikit/build-your-mini-app-with-prompt.md) â Promptâdriven build
+- [Convert & Customize](https://docs.base.org/cookbook/converting-customizing-mini-apps.md) â Adapt templates
+- [Fork & Customize](https://docs.base.org/cookbook/minikit/fork-and-customize.md) â Start from templates
+- [MiniKit: Install](https://docs.base.org/cookbook/minikit/install.md) â Install
+- [MiniKit: Add](https://docs.base.org/cookbook/minikit/add-minikit.md) â Integrate
+- [MiniKit: Configure Env](https://docs.base.org/cookbook/minikit/configure-environment.md) â Env setup
+- [MiniKit: Manifest CLI](https://docs.base.org/cookbook/minikit/manifest-cli.md) â CLI
+- [MiniKit: Create Manifest](https://docs.base.org/cookbook/minikit/create-manifest.md) â Manifest
+- [MiniKit: Add Frame Metadata](https://docs.base.org/cookbook/minikit/add-frame-metadata.md) â Frames
+- [MiniKit: Test & Deploy](https://docs.base.org/cookbook/minikit/test-and-deploy.md) â Go live
+
+## Optional
+- [Deploy a Chain](https://docs.base.org/cookbook/deploy-a-chain.md) â Chain setup overview
+

@@ -358,7 +358,12 @@ export default function ShareButton({ summary, className }: ShareButtonProps) {
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
             <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>Share to Base</h3>
+              <div className={styles.modalTitleRow}>
+                <h3 className={styles.modalTitle}>Share to Base</h3>
+                <span className={`${styles.previewRiskBadge} ${getRiskBadgeClass()}`}>
+                  {shareData.riskLabel}
+                </span>
+              </div>
               <button
                 className={styles.modalClose}
                 onClick={handleClosePreview}

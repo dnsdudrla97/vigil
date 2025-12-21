@@ -1,0 +1,76 @@
+# https://docs.base.org/learn/llms.txt
+
+## Learn Documentation
+
+> Structured curriculum for building onchain: Ethereum fundamentals, Solidity, app development, tools, and token development.
+
+## Building Onchain
+- [Welcome](https://docs.base.org/learn/welcome.md) â Program overview
+
+## Onchain Concepts
+- [Core Concepts](https://docs.base.org/learn/onchain-concepts/core-concepts.md) â Definitions and mental models
+- [Understanding the Onchain Tech Stack](https://docs.base.org/learn/onchain-concepts/understanding-the-onchain-tech-stack.md) â Layers and components
+- [Web2 vs Onchain (Wallets/Identity/Gas/Nodes/Frontend/Onramps/Social/AI)](https://docs.base.org/learn/onchain-concepts/understanding-the-onchain-tech-stack.md) â Comparative guides
+- [Development Flow](https://docs.base.org/learn/onchain-concepts/development-flow.md) â From idea to production
+
+## Introduction to Ethereum
+- [Introduction](https://docs.base.org/learn/introduction-to-ethereum/introduction-to-ethereum-vid.md) â Video overview
+- [Developer Overview](https://docs.base.org/learn/introduction-to-ethereum/ethereum-dev-overview-vid.md) â Video guide
+- [Applications](https://docs.base.org/learn/introduction-to-ethereum/ethereum-applications.md) â Whatâs possible
+- [Gas Use](https://docs.base.org/learn/introduction-to-ethereum/gas-use-in-eth-transactions.md) â Fees
+- [EVM Diagram](https://docs.base.org/learn/introduction-to-ethereum/evm-diagram.md) â Architecture
+- [Guide to Base](https://docs.base.org/learn/introduction-to-ethereum/guide-to-base.md) â Base specifics
+
+## Onchain App Development
+- [Frontend Setup](https://docs.base.org/learn/onchain-app-development/frontend-setup/overview.md) â App stack overview
+- [Writing to Contracts](https://docs.base.org/learn/onchain-app-development/writing-to-contracts/useWriteContract.md) â Mutations
+- [Reading & Displaying Data](https://docs.base.org/learn/onchain-app-development/reading-and-displaying-data/useReadContract.md) â Queries
+- [Account Abstraction](https://docs.base.org/learn/onchain-app-development/account-abstraction/gasless-transactions-with-paymaster.md) â Gasless flows
+- [CrossâChain Development](https://docs.base.org/learn/onchain-app-development/cross-chain/bridge-tokens-with-layerzero.md) â Interop
+- [Finance](https://docs.base.org/learn/onchain-app-development/finance/access-real-time-asset-data-pyth-price-feeds.md) â Data and funding flows
+- [Deploy with Fleek](https://docs.base.org/learn/onchain-app-development/deploy-with-fleek.md) â Hosting
+
+## Smart Contract Development
+- [Intro to Solidity](https://docs.base.org/learn/introduction-to-solidity/introduction-to-solidity-overview.md) â Fundamentals and Remix
+- [Contracts & Basic Functions](https://docs.base.org/learn/contracts-and-basic-functions/intro-to-contracts-vid.md) â Basics
+- [Deploying to a Testnet](https://docs.base.org/learn/deployment-to-testnet/overview-of-test-networks-vid.md) â Testnets and verification
+- [Control Structures](https://docs.base.org/learn/control-structures/standard-control-structures-vid.md) â Logic
+- [Storage](https://docs.base.org/learn/storage/simple-storage-video.md) â Layout
+- [Arrays](https://docs.base.org/learn/arrays/arrays-in-solidity-vid.md) â Patterns
+- [Mappings](https://docs.base.org/learn/mappings/mappings-vid.md) â Key/value storage
+- [Advanced Functions](https://docs.base.org/learn/advanced-functions/function-visibility-vid.md) â Modifiers and visibility
+- [Structs](https://docs.base.org/learn/structs/structs-vid.md) â Data modeling
+- [Inheritance](https://docs.base.org/learn/inheritance/inheritance-vid.md) â Composition
+- [Imports](https://docs.base.org/learn/imports/imports-vid.md) â Reuse
+- [Errors](https://docs.base.org/learn/error-triage/error-triage-vid.md) â Debugging
+- [The new Keyword](https://docs.base.org/learn/new-keyword/creating-a-new-contract-vid.md) â Deploying new contracts
+- [Interfaces](https://docs.base.org/learn/interfaces/intro-to-interfaces-vid.md) â Contract calls
+- [Events](https://docs.base.org/learn/events/hardhat-events-sbs.md) â Logging
+- [Address & Payable](https://docs.base.org/learn/address-and-payable/address-and-payable.md) â Transfers
+
+## Development with Foundry
+- [Deploy with Foundry](https://docs.base.org/learn/foundry/deploy-with-foundry.md) â Setup and deploy
+- [Setup with Base](https://docs.base.org/learn/foundry/setup-with-base.md) â Base specifics
+- [Testing Smart Contracts](https://docs.base.org/learn/foundry/testing-smart-contracts.md) â Test flows
+- [Verify Contract with Basescan](https://docs.base.org/learn/foundry/verify-contract-with-basescan.md) â Verification
+- [Random Numbers](https://docs.base.org/learn/foundry/generate-random-numbers-contracts.md) â Patterns
+
+## Development with Hardhat
+- [Setup & Overview](https://docs.base.org/learn/hardhat/hardhat-setup-overview/hardhat-setup-overview-sbs.md) â Project setup
+- [Testing with TypeScript](https://docs.base.org/learn/hardhat/hardhat-testing/testing-overview-vid.md) â Tests
+- [Etherscan](https://docs.base.org/learn/hardhat/etherscan/etherscan-sbs.md) â Verification
+- [Hardhat Deploy](https://docs.base.org/learn/hardhat/hardhat-deploy/hardhat-deploy-sbs.md) â Deployments
+- [Verifying Contracts](https://docs.base.org/learn/hardhat/hardhat-verify/hardhat-verify-vid.md) â Verify
+- [Mainnet Forking](https://docs.base.org/learn/hardhat/hardhat-forking/mainnet-forking-vid.md) â Forking
+- [Tools & Testing](https://docs.base.org/learn/hardhat/hardhat-tools-and-testing/overview.md) â Debug, coverage, gas, size
+
+## Token Development
+- [Intro to Tokens](https://docs.base.org/learn/token-development/intro-to-tokens/tokens-overview.md) â Token types
+- [Minimal Tokens](https://docs.base.org/learn/token-development/minimal-tokens/minimal-token-sbs.md) â Minimal ERCs
+- [ERCâ20 Tokens](https://docs.base.org/learn/token-development/erc-20-token/erc-20-standard.md) â Fungible tokens
+- [ERCâ721 Tokens](https://docs.base.org/learn/token-development/erc-721-token/erc-721-standard.md) â NFTs
+- [NFT Guides](https://docs.base.org/learn/token-development/nft-guides/signature-mint.md) â Minting and dynamic NFTs
+
+## Optional
+- [Exercise Contracts](https://docs.base.org/learn/exercise-contracts.md) â Practice repo
+
