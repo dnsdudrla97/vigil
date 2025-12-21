@@ -19,9 +19,9 @@
 }
 
 .shareButton:hover:not(:disabled) {
-  background: rgba(0, 0, 255, 0.1);
-  border-color: #0000FF;
-  color: #3C8AFF;
+  background: rgba(0, 144, 222, 0.1);
+  border-color: #0033A0;
+  color: #0090DE;
 }
 
 .shareButton:active:not(:disabled) {
@@ -51,13 +51,13 @@
 
 /* Primary variant with blue background */
 .shareButtonPrimary {
-  background: #0000FF;
-  border-color: #0000FF;
+  background: #0033A0;
+  border-color: #0033A0;
 }
 
 .shareButtonPrimary:hover:not(:disabled) {
-  background: #0000DD;
-  border-color: #0000DD;
+  background: #0090DE;
+  border-color: #0090DE;
   color: #FFFFFF;
 }
 
@@ -72,7 +72,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(10, 11, 13, 0.8);
   backdrop-filter: blur(8px);
   animation: fadeIn 0.2s ease;
 }
@@ -94,7 +94,7 @@
   background: #0A0B0D;
   border: 1px solid #32353D;
   border-radius: 16px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 48px rgba(10, 11, 13, 0.5);
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -174,7 +174,7 @@
   font-size: 0.9375rem;
   font-family: inherit;
   line-height: 1.5;
-  background: #141518;
+  background: #32353D;
   border: 1px solid #32353D;
   border-radius: 10px;
   color: #FFFFFF;
@@ -184,8 +184,8 @@
 }
 
 .customInput:focus {
-  border-color: #0000FF;
-  box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.12);
+  border-color: #0033A0;
+  box-shadow: 0 0 0 3px rgba(0, 144, 222, 0.12);
 }
 
 .customInput::placeholder {
@@ -213,7 +213,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: #141518;
+  background: #32353D;
   border: 1px solid #32353D;
   border-radius: 12px;
 }
@@ -242,7 +242,7 @@
 .previewIconFallback {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #0000FF 0%, #3C8AFF 100%);
+  background: linear-gradient(135deg, #0033A0 0%, #0090DE 100%);
 }
 
 .previewAppInfo {
@@ -276,18 +276,18 @@
 }
 
 .riskHigh {
-  background: rgba(252, 64, 31, 0.15);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.15);
+  color: #EE2737;
 }
 
 .riskMedium {
-  background: rgba(255, 209, 47, 0.15);
-  color: #FFD12F;
+  background: rgba(255, 215, 0, 0.15);
+  color: #FFD700;
 }
 
 .riskLow {
-  background: rgba(102, 200, 0, 0.15);
-  color: #66C800;
+  background: rgba(91, 197, 0, 0.15);
+  color: #5BC500;
 }
 
 .previewStats {
@@ -312,15 +312,15 @@
 }
 
 .statDot[data-type="fail"] {
-  background: #FC401F;
+  background: #EE2737;
 }
 
 .statDot[data-type="warn"] {
-  background: #FFD12F;
+  background: #FFD700;
 }
 
 .statDot[data-type="pass"] {
-  background: #66C800;
+  background: #5BC500;
 }
 
 .previewScoreBar {
@@ -352,15 +352,15 @@
 }
 
 .previewScoreFill.riskHigh {
-  background: #FC401F;
+  background: #EE2737;
 }
 
 .previewScoreFill.riskMedium {
-  background: #FFD12F;
+  background: #FFD700;
 }
 
 .previewScoreFill.riskLow {
-  background: #66C800;
+  background: #5BC500;
 }
 
 /* Image Preview Container */
@@ -368,7 +368,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1200 / 630;
-  background: #1A1C20;
+  background: #32353D;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #32353D;
@@ -406,11 +406,11 @@
   width: 24px;
   height: 24px;
   border: 2px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #0052FF;
+  border-top-color: #0090DE;
 }
 
 .imageError {
-  color: #FC401F;
+  color: #EE2737;
 }
 
 .imageError svg {
@@ -469,14 +469,14 @@
 }
 
 .copyButtonSuccess {
-  background: rgba(102, 200, 0, 0.15);
-  border-color: #66C800;
-  color: #66C800;
+  background: rgba(91, 197, 0, 0.15);
+  border-color: #5BC500;
+  color: #5BC500;
 }
 
 .copyButtonSuccess:hover {
-  background: rgba(102, 200, 0, 0.2);
-  color: #66C800;
+  background: rgba(91, 197, 0, 0.2);
+  color: #5BC500;
 }
 
 .cancelButton {
@@ -508,7 +508,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
   font-family: inherit;
-  background: #0000FF;
+  background: #0033A0;
   border: none;
   border-radius: 10px;
   color: #FFFFFF;
@@ -517,7 +517,7 @@
 }
 
 .confirmButton:hover:not(:disabled) {
-  background: #0000DD;
+  background: #0090DE;
 }
 
 .confirmButton:disabled {

@@ -6,16 +6,16 @@ export const runtime = "edge";
 // Base Brand Colors
 const colors = {
   bgDark: "#0A0B0D",
-  bgCard: "#141518",
-  blue: "#0000FF",
+  bgCard: "#32353D",
+  blue: "#0033A0",
   white: "#FFFFFF",
   gray50: "#717886",
   gray60: "#5B616E",
   gray80: "#32353D",
-  red: "#FC401F",
-  green: "#66C800",
-  yellow: "#FFD12F",
-  cerulean: "#3C8AFF",
+  red: "#EE2737",
+  green: "#5BC500",
+  yellow: "#FFD700",
+  cerulean: "#0090DE",
 };
 
 function getRiskColor(level: string): string {
@@ -84,8 +84,8 @@ export async function GET(request: NextRequest) {
             left: 0,
             right: 0,
             bottom: 0,
-            background: `radial-gradient(circle at 20% 20%, rgba(0, 0, 255, 0.08) 0%, transparent 50%), 
-                         radial-gradient(circle at 80% 80%, rgba(0, 0, 255, 0.05) 0%, transparent 50%)`,
+            background: `radial-gradient(circle at 20% 20%, rgba(0, 144, 222, 0.08) 0%, transparent 50%), 
+                         radial-gradient(circle at 80% 80%, rgba(0, 144, 222, 0.05) 0%, transparent 50%)`,
             display: "flex",
           }}
         />

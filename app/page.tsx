@@ -687,7 +687,7 @@ export default function Page() {
             id: "manifest_splash_color",
             title: "Splash background color",
             level: "warn",
-            detail: "Expected a hex color like #000000.",
+            detail: "Expected a hex color like #0a0b0d.",
             points: 4,
           });
           points += 4;
@@ -1360,10 +1360,10 @@ export default function Page() {
     <main className={styles.main}>
       {/* Vigil cloud background */}
       <DynamicDotBackground
-        baseColor="#04060d"
-        cloudColor="#0c1d3a"
-        highlightColor="#4aa3ff"
-        accentColor="#0000ff"
+        baseColor="#0a0b0d"
+        cloudColor="#32353d"
+        highlightColor="#0090de"
+        accentColor="#0033A0"
         density={0.7}
         speed={0.2}
         opacity={0.94}

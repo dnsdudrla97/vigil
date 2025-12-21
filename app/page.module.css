@@ -4,7 +4,7 @@
    ========================================
    
    Core:
-   - BLUE:      #0000FF (Base Blue - RGB native)
+   - BLUE:      #0033A0 (Base Blue - RGB native)
    - GRAY 100:  #0A0B0D (near black)
    - GRAY 80:   #32353D
    - GRAY 60:   #5B616E
@@ -15,13 +15,13 @@
    - GRAY 0:    #FFFFFF (white)
    
    Secondary:
-   - CERULEAN:  #3C8AFF
-   - RED:       #FC401F
-   - GREEN:     #66C800
-   - YELLOW:    #FFD12F
-   - PINK:      #FEA8CD
-   - LIME:      #B6F569
-   - TAN:       #B8A581
+   - CERULEAN:  #0090DE
+   - RED:       #EE2737
+   - GREEN:     #5BC500
+   - YELLOW:    #FFD700
+   - PINK:      #FC9BB3
+   - LIME:      #8EDD65
+   - TAN:       #D3BC8D
    
    ======================================== */
 
@@ -105,7 +105,7 @@
 }
 
 .topScanInput:focus {
-  border-color: #0000FF;
+  border-color: #0033A0;
 }
 
 .topScanInput::placeholder {
@@ -118,7 +118,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   font-family: inherit;
-  background: #0000FF;
+  background: #0033A0;
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -247,8 +247,8 @@
 }
 
 .scannerInputWrapper:focus-within {
-  border-color: #0000FF;
-  box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.12);
+  border-color: #0033A0;
+  box-shadow: 0 0 0 3px rgba(0, 144, 222, 0.12);
 }
 
 .scannerInputPrefix {
@@ -287,7 +287,7 @@
   font-size: 1rem;
   font-weight: 600;
   font-family: inherit;
-  background: #0000FF;
+  background: #0033A0;
   color: #FFFFFF;
   border: none;
   border-radius: 12px;
@@ -309,10 +309,10 @@
 .scannerHeroError {
   padding: 12px 16px;
   font-size: 0.875rem;
-  background: rgba(252, 64, 31, 0.1);
-  border: 1px solid #FC401F;
+  background: rgba(238, 39, 55, 0.1);
+  border: 1px solid #EE2737;
   border-radius: 8px;
-  color: #FC401F;
+  color: #EE2737;
 }
 
 .scannerHeroNote {
@@ -587,7 +587,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: #0000FF;
+  background: #0033A0;
   padding: 0 20px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -605,7 +605,7 @@
 }
 
 .primaryCta:focus-visible {
-  outline: 2px solid #0000FF;
+  outline: 2px solid #0033A0;
   outline-offset: 2px;
 }
 
@@ -833,7 +833,7 @@
 }
 
 .input:focus-visible {
-  border-color: #0000FF;
+  border-color: #0033A0;
 }
 
 .button {
@@ -841,7 +841,7 @@
   padding: 0 20px;
   border-radius: 8px;
   border: none;
-  background: #0000FF;
+  background: #0033A0;
   color: #FFFFFF;
   font-size: 0.875rem;
   font-weight: 500;
@@ -855,7 +855,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid #0000FF;
+  outline: 2px solid #0033A0;
   outline-offset: 2px;
 }
 
@@ -897,17 +897,17 @@
 
 .error {
   font-size: 0.8125rem;
-  color: #FC401F;
-  border: 1px solid #FC401F;
-  background: rgba(252, 64, 31, 0.08);
+  color: #EE2737;
+  border: 1px solid #EE2737;
+  background: rgba(238, 39, 55, 0.08);
   padding: 12px 16px;
   border-radius: 8px;
   text-align: center;
 }
 
 .warningBanner {
-  background: rgba(255, 209, 47, 0.08);
-  border: 1px solid #FFD12F;
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px solid #FFD700;
   border-radius: 8px;
   padding: 12px 16px;
   font-size: 0.8125rem;
@@ -916,7 +916,7 @@
 }
 
 .warningBanner strong {
-  color: #FFD12F;
+  color: #FFD700;
 }
 
 .resultHeader {
@@ -950,7 +950,7 @@
 
 .link {
   text-decoration: none;
-  color: #3C8AFF;
+  color: #0090DE;
 }
 
 .link:hover {
@@ -999,33 +999,33 @@
 }
 
 .badgeHigh {
-  background: rgba(252, 64, 31, 0.12);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.12);
+  color: #EE2737;
 }
 
 .badgeHigh::before {
-  background: #FC401F;
-  box-shadow: 0 0 8px rgba(252, 64, 31, 0.6);
+  background: #EE2737;
+  box-shadow: 0 0 8px rgba(238, 39, 55, 0.6);
 }
 
 .badgeMedium {
-  background: rgba(255, 209, 47, 0.12);
-  color: #FFD12F;
+  background: rgba(255, 215, 0, 0.12);
+  color: #FFD700;
 }
 
 .badgeMedium::before {
-  background: #FFD12F;
-  box-shadow: 0 0 8px rgba(255, 209, 47, 0.6);
+  background: #FFD700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
 }
 
 .badgeLow {
-  background: rgba(102, 200, 0, 0.12);
-  color: #66C800;
+  background: rgba(91, 197, 0, 0.12);
+  color: #5BC500;
 }
 
 .badgeLow::before {
-  background: #66C800;
-  box-shadow: 0 0 8px rgba(102, 200, 0, 0.6);
+  background: #5BC500;
+  box-shadow: 0 0 8px rgba(91, 197, 0, 0.6);
 }
 
 .mono {
@@ -1062,18 +1062,18 @@
 }
 
 .checkItem[data-level="pass"] {
-  border-left: 3px solid #66C800;
-  background: rgba(102, 200, 0, 0.03);
+  border-left: 3px solid #5BC500;
+  background: rgba(91, 197, 0, 0.03);
 }
 
 .checkItem[data-level="warn"] {
-  border-left: 3px solid #FFD12F;
-  background: rgba(255, 209, 47, 0.03);
+  border-left: 3px solid #FFD700;
+  background: rgba(255, 215, 0, 0.03);
 }
 
 .checkItem[data-level="fail"] {
-  border-left: 3px solid #FC401F;
-  background: rgba(252, 64, 31, 0.03);
+  border-left: 3px solid #EE2737;
+  background: rgba(238, 39, 55, 0.03);
 }
 
 .checkTop {
@@ -1105,30 +1105,30 @@
 }
 
 .checkItem[data-level="pass"] .checkPill {
-  background: rgba(102, 200, 0, 0.15);
-  color: #B6F569;
+  background: rgba(91, 197, 0, 0.15);
+  color: #8EDD65;
 }
 
 .checkItem[data-level="pass"] .checkPill::before {
-  background: #66C800;
+  background: #5BC500;
 }
 
 .checkItem[data-level="warn"] .checkPill {
-  background: rgba(255, 209, 47, 0.15);
-  color: #FFD12F;
+  background: rgba(255, 215, 0, 0.15);
+  color: #FFD700;
 }
 
 .checkItem[data-level="warn"] .checkPill::before {
-  background: #FFD12F;
+  background: #FFD700;
 }
 
 .checkItem[data-level="fail"] .checkPill {
-  background: rgba(252, 64, 31, 0.15);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.15);
+  color: #EE2737;
 }
 
 .checkItem[data-level="fail"] .checkPill::before {
-  background: #FC401F;
+  background: #EE2737;
 }
 
 .checkTitle {
@@ -1339,7 +1339,7 @@
 .getPill {
   padding: 8px 14px;
   border-radius: 8px;
-  background: #0000FF;
+  background: #0033A0;
   border: none;
   color: #FFFFFF;
   font-weight: 500;
@@ -1426,7 +1426,7 @@
   padding: 6px 12px;
   border-radius: 6px;
   border: none;
-  background: #0000FF;
+  background: #0033A0;
   color: #FFFFFF;
   font-weight: 500;
   font-size: 0.75rem;
@@ -1470,32 +1470,32 @@
 }
 
 .chip[data-tone="ok"] {
-  background: rgba(102, 200, 0, 0.1);
-  color: #B6F569;
+  background: rgba(91, 197, 0, 0.1);
+  color: #8EDD65;
 }
 
 .chip[data-tone="ok"]::before {
-  background: #66C800;
+  background: #5BC500;
   opacity: 1;
 }
 
 .chip[data-tone="warn"] {
-  background: rgba(255, 209, 47, 0.1);
-  color: #FFD12F;
+  background: rgba(255, 215, 0, 0.1);
+  color: #FFD700;
 }
 
 .chip[data-tone="warn"]::before {
-  background: #FFD12F;
+  background: #FFD700;
   opacity: 1;
 }
 
 .chip[data-tone="fail"] {
-  background: rgba(252, 64, 31, 0.1);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.1);
+  color: #EE2737;
 }
 
 .chip[data-tone="fail"]::before {
-  background: #FC401F;
+  background: #EE2737;
   opacity: 1;
 }
 
@@ -1554,23 +1554,23 @@
 }
 
 .riskLow {
-  background: rgba(102, 200, 0, 0.15);
-  color: #66C800;
+  background: rgba(91, 197, 0, 0.15);
+  color: #5BC500;
 }
 
 .riskMedium {
-  background: rgba(255, 209, 47, 0.15);
-  color: #FFD12F;
+  background: rgba(255, 215, 0, 0.15);
+  color: #FFD700;
 }
 
 .riskHigh {
-  background: rgba(252, 64, 31, 0.15);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.15);
+  color: #EE2737;
 }
 
 .riskCritical {
-  background: rgba(252, 64, 31, 0.25);
-  color: #FC401F;
+  background: rgba(238, 39, 55, 0.25);
+  color: #EE2737;
   animation: pulse 2s infinite;
 }
 
@@ -1628,15 +1628,15 @@
 }
 
 .permissionHigh {
-  background: #FC401F;
+  background: #EE2737;
 }
 
 .permissionMedium {
-  background: #FFD12F;
+  background: #FFD700;
 }
 
 .permissionLow {
-  background: #66C800;
+  background: #5BC500;
 }
 
 .permissionLegend {
@@ -1677,19 +1677,19 @@
 }
 
 .capHigh {
-  background: rgba(252, 64, 31, 0.12);
-  color: #FC401F;
-  border: 1px solid rgba(252, 64, 31, 0.2);
+  background: rgba(238, 39, 55, 0.12);
+  color: #EE2737;
+  border: 1px solid rgba(238, 39, 55, 0.2);
 }
 
 .capMedium {
-  background: rgba(255, 209, 47, 0.1);
-  color: #FFD12F;
-  border: 1px solid rgba(255, 209, 47, 0.2);
+  background: rgba(255, 215, 0, 0.1);
+  color: #FFD700;
+  border: 1px solid rgba(255, 215, 0, 0.2);
 }
 
 .capLow {
-  background: rgba(102, 200, 0, 0.08);
-  color: #B6F569;
-  border: 1px solid rgba(102, 200, 0, 0.15);
+  background: rgba(91, 197, 0, 0.08);
+  color: #8EDD65;
+  border: 1px solid rgba(91, 197, 0, 0.15);
 }

@@ -2,21 +2,21 @@
   color-scheme: dark;
 
   /* Base brand-kit - base.org/ecosystem style */
-  --base-blue: #0052ff;
-  --base-red: #ef4444;
-  --base-yellow: #fbbf24;
-  --base-green: #22c55e;
+  --base-blue: #0033a0;
+  --base-red: #ee2737;
+  --base-yellow: #ffd700;
+  --base-green: #5bc500;
 
   /* Pure dark palette - base.org style */
-  --black: #000000;
-  --gray-900: #0a0a0a;
-  --gray-800: #141414;
-  --gray-700: #1f1f1f;
-  --gray-600: #2a2a2a;
-  --gray-500: #404040;
-  --gray-400: #737373;
-  --gray-300: #a3a3a3;
-  --gray-200: #d4d4d4;
+  --black: #0a0b0d;
+  --gray-900: #0a0b0d;
+  --gray-800: #32353d;
+  --gray-700: #5b616e;
+  --gray-600: #717886;
+  --gray-500: #b1b7c3;
+  --gray-400: #dee1e7;
+  --gray-300: #eef0f3;
+  --gray-200: #ffffff;
   --white: #ffffff;
 
   /* App tokens */
