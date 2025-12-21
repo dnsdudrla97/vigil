@@ -1907,6 +1907,26 @@ export default function Page() {
           </div>
         )}
       </div>
+
+      <footer className={styles.siteFooter}>
+        <a className={styles.siteFooterLink} href="/terms">
+          Terms of Service
+        </a>
+        <span className={styles.siteFooterDivider} aria-hidden="true">
+          ·
+        </span>
+        <span className={styles.siteFooterNote}>
+          Made by{" "}
+          <a
+            className={styles.siteFooterLink}
+            href="https://x.com/zer0luck"
+            target="_blank"
+            rel="noreferrer"
+          >
+            zer0luck
+          </a>
+        </span>
+      </footer>
     </main>
   );
 }
