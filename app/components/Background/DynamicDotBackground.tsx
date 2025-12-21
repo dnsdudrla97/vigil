@@ -31,8 +31,8 @@ function CloudPlane({
   mousePosition,
   mouseActive,
   onFrame,
-  baseColor = "#04060d",
-  cloudColor = "#0c1d3a",
+  baseColor = "#0a0b0d",
+  cloudColor = "#0033a0",
   highlightColor = "#3c8aff",
   accentColor = "#0000ff",
   density = 0.66,
@@ -190,15 +190,15 @@ export interface DynamicDotBackgroundProps {
  * Three.js + React Three Fiber 사용
  */
 export default function DynamicDotBackground({
-  baseColor = "#04060d",
+  baseColor = "#0a0b0d",
   cloudColor = "#0c1d3a",
   highlightColor = "#3c8aff",
   accentColor = "#0000ff",
   density = 0.66,
-  speed = 0.13,
-  opacity = 0.92,
-  contrast = 1.3,
-  mouseStrength = 0.28,
+  speed = 0.4,
+  opacity = 0.1,
+  contrast = 2,
+  mouseStrength = 0.5,
   className,
 }: DynamicDotBackgroundProps) {
   const mousePositionRef = useRef({ x: 0.5, y: 0.5 });

@@ -85,18 +85,24 @@ export const fragmentShader = /* glsl */ `
     float n = mix(base, detail, 0.35);
     float density = smoothstep(0.2 - uDensity * 0.18, 0.95, n);
     density = pow(clamp(density, 0.0, 1.0), uContrast);
-    
-    vec3 color = mix(uBaseColor, uCloudColor, density);
-    float highlight = pow(density, 2.0) + detail * 0.08;
-    color = mix(color, uHighlightColor, highlight);
-    
+
     vec2 center = vec2(0.5, 0.5);
     float centerDist = length((uv - center) * aspect);
-    float glow = exp(-centerDist * 3.5);
-    float iris = smoothstep(0.24, 0.0, abs(centerDist - 0.18));
-    color = mix(color, uAccentColor, glow * 0.28 + iris * 0.15);
+    float edgeNoise = (detail - 0.5) * 0.22;
+    float edgeMask = smoothstep(0.42, 1.08, centerDist + edgeNoise);
+    float edgeWeight = mix(0.02, 2.2, edgeMask);
+    density *= edgeWeight;
     
-    float vignette = smoothstep(1.0, 0.35, centerDist);
+    vec3 color = mix(uBaseColor, uCloudColor, density);
+    float highlight = pow(density, 2.0) + detail * 0.16;
+    color = mix(color, uHighlightColor, highlight);
+    float edgeHaze = smoothstep(0.5, 1.0, centerDist);
+    vec3 edgeColor = mix(uCloudColor, uHighlightColor, 0.7);
+    color = mix(color, edgeColor, edgeHaze * 0.55);
+    float edgeBand = smoothstep(0.7, 1.05, centerDist);
+    color = mix(color, uHighlightColor, edgeBand * 0.32);
+    
+    float vignette = 0.35 + 0.65 * smoothstep(1.15, 0.22, centerDist);
     vec3 finalColor = mix(uBaseColor, color, uOpacity) * vignette;
     
     gl_FragColor = vec4(finalColor, 1.0);
