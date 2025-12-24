@@ -36,6 +36,7 @@
   position: relative;
   overflow-x: hidden;
   z-index: 1;
+  scroll-padding-bottom: calc(16px + var(--keyboard-offset, 0px));
 }
 
 /* Dynamic dot background - Base.org WebGL style */
@@ -165,8 +166,10 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   width: 100%;
-  padding: 24px;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom) + var(--keyboard-offset, 0px));
   position: relative;
   z-index: 1;
   transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);

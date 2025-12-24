@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { FocusEvent } from "react";
 import dynamic from "next/dynamic";
 import styles from "./page.module.css";
 
@@ -452,6 +453,39 @@ export default function Page() {
     }, 0);
     return () => window.clearTimeout(handle);
   }, [summary]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const updateViewportVars = () => {
+      const viewport = window.visualViewport;
+      if (!viewport) {
+        root.style.setProperty("--keyboard-offset", "0px");
+        return;
+      }
+      const offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      root.style.setProperty("--keyboard-offset", `${Math.round(offset)}px`);
+    };
+
+    updateViewportVars();
+    window.addEventListener("resize", updateViewportVars);
+    window.visualViewport?.addEventListener("resize", updateViewportVars);
+    window.visualViewport?.addEventListener("scroll", updateViewportVars);
+
+    return () => {
+      window.removeEventListener("resize", updateViewportVars);
+      window.visualViewport?.removeEventListener("resize", updateViewportVars);
+      window.visualViewport?.removeEventListener("scroll", updateViewportVars);
+      root.style.setProperty("--keyboard-offset", "0px");
+    };
+  }, []);
+
+  const handleInputFocus = (event: FocusEvent<HTMLInputElement>) => {
+    if (!window.visualViewport) return;
+    const target = event.currentTarget;
+    window.setTimeout(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  };
 
   const resetResults = () => {
     setError(null);
@@ -1650,6 +1684,7 @@ export default function Page() {
                 name="miniappUrl"
                 value={appSite}
                 onChange={(e) => setAppSite(e.target.value)}
+                onFocus={handleInputFocus}
                 placeholder="app-domain.com"
                 inputMode="url"
                 aria-label="Mini app domain"
