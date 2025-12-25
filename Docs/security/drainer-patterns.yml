@@ -1,0 +1,534 @@
+schema_version: "2025-12-25"
+encoding: "utf-8"
+
+# ---------------------------
+# NORMALIZATION (preprocess)
+# ---------------------------
+normalization:
+  js:
+    # 1) strip BOM / normalize newlines
+    - id: "js.normalize_newlines"
+      type: "replace"
+      find: "\r\n"
+      replace: "\n"
+
+    # 2) drop JS comments (coarse; do before regex scans)
+    - id: "js.strip_line_comments"
+      type: "regex_replace"
+      pattern: '(?m)^\s*//.*$'
+      replace: ""
+
+    - id: "js.strip_block_comments"
+      type: "regex_replace"
+      pattern: '(?s)/\*.*?\*/'
+      replace: ""
+
+    # 3) normalize whitespace
+    - id: "js.squeeze_whitespace"
+      type: "regex_replace"
+      pattern: '(?s)\s+'
+      replace: " "
+
+    # 4) mask addresses to reduce noise (keeps structure)
+    - id: "js.mask_hex_address_40"
+      type: "regex_replace"
+      pattern: '(?i)\b0x[a-f0-9]{40}\b'
+      replace: "0xADDR"
+
+    # 5) mask UUID filenames to reduce churn
+    - id: "js.mask_uuid_filename"
+      type: "regex_replace"
+      pattern: '(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.js\b'
+      replace: "UUID.js"
+
+    # 6) fold simple constant string concatenation (repeat until fixed-point in engine)
+    - id: "js.fold_string_concat"
+      type: "regex_replace"
+      pattern: '(?i)(["''])([a-z0-9_\-]{1,32})\1\s*\+\s*\1([a-z0-9_\-]{1,32})\1'
+      replace: '\1\2\3\1'
+
+    # 7) normalize common computed-property splits
+    - id: "js.fold_prop_call"
+      type: "regex_replace"
+      pattern: '\[\s*["'']cal["'']\s*\+\s*["'']l["'']\s*\]'
+      replace: '["call"]'
+
+    - id: "js.fold_prop_length"
+      type: "regex_replace"
+      pattern: '\[\s*["'']len["'']\s*\+\s*["'']gth["'']\s*\]'
+      replace: '["length"]'
+
+    # 8) normalize classic "debugger" split used in obfuscated helper calls
+    - id: "js.fold_debugger_split_args"
+      type: "regex_replace"
+      pattern: '(?i)\(\s*["'']debu["'']\s*,\s*["'']gger["'']\s*,?[^)]*\)'
+      replace: '("debugger")'
+
+  html:
+    - id: "html.normalize_newlines"
+      type: "replace"
+      find: "\r\n"
+      replace: "\n"
+
+    - id: "html.squeeze_whitespace"
+      type: "regex_replace"
+      pattern: '(?s)\s+'
+      replace: " "
+
+    - id: "html.mask_hex_address_40"
+      type: "regex_replace"
+      pattern: '(?i)\b0x[a-f0-9]{40}\b'
+      replace: "0xADDR"
+
+  rpc_json:
+    - id: "rpc.squeeze_whitespace"
+      type: "regex_replace"
+      pattern: '(?s)\s+'
+      replace: " "
+
+  hex:
+    - id: "hex.lowercase"
+      type: "regex_replace"
+      pattern: '(?s)[A-F]'
+      replace: "lowercase"
+
+
+# ---------------------------
+# MATCHER PRIMITIVES
+# ---------------------------
+# type:
+#  - regex: apply pattern to target string
+#  - keyword_set: count exact substrings in target string
+#  - heuristic: agent-supplied numeric fields (size, entropy, etc.)
+#  - bytes_hex_prefix: apply to hex string (tx/data/code) prefix/contains
+#  - ast_query: JS AST structural pattern (agent-side)
+#
+# score: additive. family_score_threshold triggers classification.
+# ---------------------------
+
+family_score_threshold:
+  inferno: 12
+  angel: 10
+  eip7702: 10
+  common_drainer: 14
+
+rules:
+
+# ==========================================================
+# COMMON DRAINER STATIC + JS/HTML PATTERNS (family=common)
+# ==========================================================
+  - id: "common.wallet_connect_ui_keywords"
+    family: "common_drainer"
+    target: "html"
+    type: "keyword_set"
+    min_hits: 4
+    keywords:
+      - "Connect Wallet"
+      - "Verify Wallet"
+      - "Claim"
+      - "Airdrop"
+      - "Mint"
+      - "Security Update"
+      - "Upgrade Wallet"
+      - "Batch"
+    score: 3
+
+  - id: "common.long_base64_blob"
+    family: "common_drainer"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?s)(["'])[A-Za-z0-9+/]{1200,}={0,2}\1
+    score: 2
+
+  - id: "common.obfuscated_hex_identifiers"
+    family: "common_drainer"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\b_0x[a-f0-9]{4,}\b
+    score: 2
+
+  - id: "common.computed_property_string_concat"
+    family: "common_drainer"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\[\s*["'][a-z]{2,6}["']\s*\+\s*["'][a-z]{1,6}["']\s*\]
+    score: 2
+
+  - id: "common.dynamic_function_constructor_debugger"
+    family: "common_drainer"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)(new\s+Function|Function)\s*\(\s*["'][^"']*debugger[^"']*["']\s*\)
+    score: 3
+
+  - id: "common.interval_debugger"
+    family: "common_drainer"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)setInterval\s*\(\s*function\s*\([^)]*\)\s*\{\s*debugger\s*;?
+    score: 3
+
+  - id: "common.web3_provider_presence"
+    family: "common_drainer"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 2
+    keywords:
+      - "window.ethereum"
+      - "ethereum.request"
+      - "WalletConnect"
+      - "ethers"
+      - "web3"
+    score: 1
+
+  - id: "common.erc20_approve_transferfrom_selectors"
+    family: "common_drainer"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 2
+    keywords:
+      - "0x095ea7b3"
+      - "0x23b872dd"
+    score: 3
+
+
+# ==========================================================
+# INFERNO DRAINER (family=inferno)
+# ==========================================================
+  - id: "inferno.uuid_script_src_in_html"
+    family: "inferno"
+    target: "html"
+    type: "regex"
+    pattern: |
+      (?i)<script[^>]+src=["'][^"']*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.js["']
+    score: 4
+
+  - id: "inferno.large_single_js_file"
+    family: "inferno"
+    target: "filemeta"
+    type: "heuristic"
+    field: "js_file_size_bytes"
+    op: ">="
+    value: 5000000
+    score: 4
+
+  - id: "inferno.pNcalc_string_decoder_calls"
+    family: "inferno"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\bp\d{1,6}calc\s*\(
+    score: 4
+
+  - id: "inferno.split_debugger_helper_call"
+    family: "inferno"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\b[a-zA-Z_$][a-zA-Z0-9_$]{3,12}\s*\(\s*["']debu["']\s*,\s*["']gger["']
+    score: 3
+
+  - id: "inferno.arithmetic_index_obfuscation"
+    family: "inferno"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\[\s*0x[0-9a-f]+\s*[\*\+\-/]\s*-?0x[0-9a-f]+(?:\s*[\*\+\-/]\s*-?0x[0-9a-f]+){2,}\s*\]
+    score: 2
+
+  - id: "inferno.cryptojs_aes_presence"
+    family: "inferno"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\bCryptoJS\.AES\.(encrypt|decrypt)\b
+    score: 2
+
+  - id: "inferno.final_key_literal_inferno"
+    family: "inferno"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\bCryptoJS\.AES\.(encrypt|decrypt)\b[^;]{0,200}\b["']inferno["']
+    score: 5
+
+  - id: "inferno.config_payload_keys"
+    family: "inferno"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 6
+    keywords:
+      - "\"walletAddress\""
+      - "\"walletName\""
+      - "\"site\""
+      - "\"rawAssets\""
+      - "\"balances\""
+      - "\"drainerAddress\""
+      - "\"customerAddress\""
+      - "\"transferContracts\""
+      - "\"multiFunctionsContracts\""
+    score: 4
+
+  - id: "inferno.log_types_keys"
+    family: "inferno"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 5
+    keywords:
+      - "\"fingerprintData\""
+      - "\"visitorId\""
+      - "\"isTelegramMiniApp\""
+      - "\"logs\""
+      - "\"site_loaded\""
+      - "\"modal_open\""
+      - "\"request_connect\""
+      - "\"connect_but_seed_prompt\""
+      - "\"switch_chain_prompt\""
+      - "\"verify_sign_prompt\""
+    score: 3
+
+  - id: "inferno.multicall3_bsc_aggregate3"
+    family: "inferno"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 3
+    keywords:
+      - "aggregate3"
+      - "allowFailure"
+      - "0xca11bde05977b3631167028862be2a173976ca11"
+    score: 5
+
+  - id: "inferno.multicall3_random_selectors"
+    family: "inferno"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 2
+    keywords:
+      - "0x6ee24abb"
+      - "0x89dfec91"
+      - "0xd3e0f3ba"
+    score: 3
+
+  - id: "inferno.eth_call_multicall3_rpc_shape"
+    family: "inferno"
+    target: "rpc_json"
+    type: "keyword_set"
+    min_hits: 3
+    keywords:
+      - "\"method\":\"eth_call\""
+      - "\"to\":\"0xca11bde05977b3631167028862be2a173976ca11\""
+      - "\"latest\""
+    score: 4
+
+  - id: "inferno.anti_debugger_call_split_prop"
+    family: "inferno"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 2
+    keywords:
+      - "['cal'+'l']"
+      - "['len'+'gth']"
+    score: 2
+
+  - id: "inferno.ast_string_decoder_function"
+    family: "inferno"
+    target: "js_ast"
+    type: "ast_query"
+    language: "javascript"
+    query:
+      node: "CallExpression"
+      callee:
+        type: "Identifier"
+        name_regex: '^p\d{1,6}calc$'
+      arguments:
+        min: 1
+        all:
+          type_any_of: ["Literal", "UnaryExpression", "BinaryExpression"]
+    score: 4
+
+
+# ==========================================================
+# ANGEL DRAINER (family=angel)
+# ==========================================================
+  - id: "angel.base64_then_xz_pipeline"
+    family: "angel"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 3
+    keywords:
+      - "atob("
+      - "base64"
+      - "xz"
+      - "WebAssembly"
+      - "instantiate"
+    score: 6
+
+  - id: "angel.wasm_instantiate"
+    family: "angel"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\bWebAssembly\.(instantiate|instantiateStreaming)\b
+    score: 3
+
+  - id: "angel.detect_xz_magic_in_decoded_bytes"
+    family: "angel"
+    target: "bytes_hex"
+    type: "bytes_hex_prefix"
+    prefix: "fd377a585a00"
+    score: 6
+
+  - id: "angel.provider_request_override"
+    family: "angel"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)(window\.)?(ethereum|provider)\.(request)\s*=\s*function\s*\(
+    score: 5
+
+  - id: "angel.postmessage_forwarding"
+    family: "angel"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)\bwindow\.postMessage\s*\(
+    score: 3
+
+  - id: "angel.request_override_plus_postmessage_combo"
+    family: "angel"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 2
+    keywords:
+      - ".request = function"
+      - "window.postMessage"
+    score: 5
+
+  - id: "angel.cryptojs_aes_hardcoded_key_shape"
+    family: "angel"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?is)\bCryptoJS\.AES\.(encrypt|decrypt)\s*\(\s*[^,]+,\s*["'][^"']{80,260}["']\s*\)
+    score: 4
+
+  - id: "angel.ipjsonapi_ioc_optional"
+    family: "angel"
+    target: "js"
+    type: "regex"
+    pattern: |
+      (?i)api\.ipjsonapi\.com
+    score: 2
+
+
+# ==========================================================
+# EIP-7702 ABUSE / 7702-POWERED DRAINERS (family=eip7702)
+# ==========================================================
+  - id: "eip7702.rpc_wallet_sendCalls"
+    family: "eip7702"
+    target: "rpc_json"
+    type: "regex"
+    pattern: |
+      (?i)"method"\s*:\s*"wallet_sendCalls"
+    score: 6
+
+  - id: "eip7702.rpc_setCode_string"
+    family: "eip7702"
+    target: "rpc_json"
+    type: "regex"
+    pattern: |
+      (?i)"setCode"
+    score: 3
+
+  - id: "eip7702.tx_type_0x04"
+    family: "eip7702"
+    target: "rpc_json"
+    type: "regex"
+    pattern: |
+      (?i)"type"\s*:\s*"0x0?4"
+    score: 5
+
+  - id: "eip7702.delegation_indicator_prefix"
+    family: "eip7702"
+    target: "hex"
+    type: "bytes_hex_prefix"
+    prefix: "ef0100"
+    score: 8
+
+  - id: "eip7702.delegation_indicator_full_form"
+    family: "eip7702"
+    target: "hex"
+    type: "regex"
+    pattern: |
+      (?i)\bef0100[a-f0-9]{40}\b
+    score: 8
+
+  - id: "eip7702.js_keywords"
+    family: "eip7702"
+    target: "js"
+    type: "keyword_set"
+    min_hits: 3
+    keywords:
+      - "wallet_sendCalls"
+      - "setCode"
+      - "authorizationList"
+      - "signAuthorization"
+      - "delegat"
+    score: 4
+
+  - id: "eip7702.batch_approve_transferfrom_density"
+    family: "eip7702"
+    target: "hex"
+    type: "heuristic"
+    field: "sig_095ea7b3_count"
+    op: ">="
+    value: 10
+    score: 6
+
+  - id: "eip7702.batch_transferfrom_density"
+    family: "eip7702"
+    target: "hex"
+    type: "heuristic"
+    field: "sig_23b872dd_count"
+    op: ">="
+    value: 10
+    score: 6
+
+
+# ---------------------------
+# OPTIONAL IOC SETS (agent can toggle)
+# ---------------------------
+ioc_sets:
+  inferno:
+    js_strings:
+      - '"inferno"'
+    domains_optional:
+      - "workers.dev"
+  angel:
+    addresses_optional:
+      - "0x412f10aad96fd78da6736387e2c84931ac20313f"
+      - "0x0000d38a234679f88dd6343d34e26dcb50c30000"
+
+# ---------------------------
+# OUTPUT FIELDS (recommended)
+# ---------------------------
+output:
+  classification_fields:
+    - "family"
+    - "score_total"
+    - "matched_rule_ids"
+    - "artifacts"
+  artifacts:
+    extract:
+      - "script_src_urls"
+      - "rpc_endpoints"
+      - "hex_addresses"
+      - "eip7702_delegation_targets"
+      - "multicall3_calls"
+      - "base64_blobs"
+      - "decoded_xz_present"

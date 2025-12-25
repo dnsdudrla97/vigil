@@ -164,6 +164,286 @@ async function fetchViaProxy(
   return { ok: true, finalUrl, status: responseStatus, body, contentType, redirects };
 }
 
+function truncateText(value: string, max: number): string {
+  if (value.length <= max) return value;
+  return value.slice(0, max);
+}
+
+function countRegexMatches(value: string, regex: RegExp, limit = 50): number {
+  if (!regex.global) return regex.test(value) ? 1 : 0;
+  regex.lastIndex = 0;
+  let count = 0;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(value)) !== null) {
+    count += 1;
+    if (count >= limit) break;
+  }
+  regex.lastIndex = 0;
+  return count;
+}
+
+function findBase64Candidates(value: string, limit = 3): string[] {
+  const matches: string[] = [];
+  BASE64_BLOB_REGEX.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = BASE64_BLOB_REGEX.exec(value)) !== null) {
+    if (match[1]) matches.push(match[1]);
+    if (matches.length >= limit) break;
+  }
+  BASE64_BLOB_REGEX.lastIndex = 0;
+  return matches;
+}
+
+function base64PrefixLooksLikeXz(value: string): boolean {
+  const prefix = value.slice(0, 24);
+  if (!prefix) return false;
+  const padded = prefix + "=".repeat((4 - (prefix.length % 4)) % 4);
+  try {
+    const decoded = atob(padded);
+    const bytes = Array.from(decoded).map((char) => char.charCodeAt(0));
+    if (bytes.length < 6) return false;
+    return bytes[0] === 0xfd && bytes[1] === 0x37 && bytes[2] === 0x7a && bytes[3] === 0x58 && bytes[4] === 0x5a && bytes[5] === 0x00;
+  } catch {
+    return false;
+  }
+}
+
+function looksLikeJavaScriptResponse(contentType: string, url: string): boolean {
+  const lowered = contentType.toLowerCase();
+  if (lowered.includes("javascript")) return true;
+  if (lowered.includes("text/plain")) return true;
+  return /\.(mjs|cjs|js)(\?|#|$)/i.test(url);
+}
+
+async function scanStaticThreatSignals(params: {
+  doc: Document;
+  baseUrl: string;
+  homeOrigin: string;
+}): Promise<{ checks: ScanCheck[]; points: number }> {
+  const { doc, baseUrl, homeOrigin } = params;
+  const checks: ScanCheck[] = [];
+  let points = 0;
+
+  const bodyClone = doc.body ? (doc.body.cloneNode(true) as HTMLElement) : null;
+  bodyClone?.querySelectorAll("script,style,noscript").forEach((node) => node.remove());
+  const visibleText = (bodyClone?.textContent || "").toLowerCase();
+
+  const walletUiHits = WALLET_UI_KEYWORDS.filter((keyword) => visibleText.includes(keyword));
+  if (walletUiHits.length >= 4) {
+    checks.push({
+      id: "drainer_wallet_ui_keywords",
+      title: "Wallet prompt language",
+      level: "warn",
+      detail: `Detected UI prompts: ${walletUiHits.slice(0, 5).join(", ")}.`,
+      points: 4,
+    });
+    points += 4;
+  }
+
+  const inlineScripts = Array.from(doc.querySelectorAll("script:not([src])"))
+    .map((el) => (el.textContent || "").trim())
+    .filter(Boolean)
+    .map((text) => truncateText(text, STATIC_INLINE_SCAN_LIMIT));
+
+  const scriptSrcs = Array.from(doc.querySelectorAll("script[src]"))
+    .map((el) => (el.getAttribute("src") || "").trim())
+    .map((src) => resolveHttpUrl(src, baseUrl))
+    .filter((src): src is string => typeof src === "string");
+
+  const uniqueSrcs = Array.from(new Set(scriptSrcs));
+  const uuidScripts = uniqueSrcs.filter((src) => UUID_SCRIPT_REGEX.test(src));
+
+  if (uuidScripts.length > 0) {
+    const samples = uuidScripts
+      .slice(0, 3)
+      .map((src) => src.split("/").pop() || src);
+    checks.push({
+      id: "drainer_uuid_scripts",
+      title: "Suspicious script filenames",
+      level: "warn",
+      detail: `UUID-like script file${uuidScripts.length > 1 ? "s" : ""} detected: ${samples.join(", ")}.`,
+      points: 8,
+    });
+    points += 8;
+  }
+
+  const sameOriginScripts = uniqueSrcs.filter((src) => src.startsWith(homeOrigin) && !uuidScripts.includes(src));
+  const otherScripts = uniqueSrcs.filter((src) => !uuidScripts.includes(src) && !sameOriginScripts.includes(src));
+  const scriptFetchTargets = [...uuidScripts, ...sameOriginScripts, ...otherScripts].slice(0, STATIC_SCRIPT_FETCH_LIMIT);
+
+  const fetchedScripts: string[] = [];
+  for (const src of scriptFetchTargets) {
+    const res = await fetchViaProxy(src);
+    if (!res.ok) continue;
+    if (!looksLikeJavaScriptResponse(res.contentType, res.finalUrl)) continue;
+    const scriptText = truncateText(res.body, STATIC_SCRIPT_SCAN_LIMIT);
+    if (scriptText) fetchedScripts.push(scriptText);
+  }
+
+  const combinedText = [...inlineScripts, ...fetchedScripts].join("\n").slice(0, STATIC_TOTAL_SCAN_LIMIT);
+  if (!combinedText) return { checks, points };
+
+  const base64Candidates = findBase64Candidates(combinedText, 3);
+  const hasXzPayload = base64Candidates.some((blob) => base64PrefixLooksLikeXz(blob));
+  if (hasXzPayload) {
+    checks.push({
+      id: "drainer_xz_payload",
+      title: "Compressed payload in scripts",
+      level: "warn",
+      detail: "Detected a Base64 blob that looks like an XZ-compressed payload.",
+      points: 12,
+    });
+    points += 12;
+  } else if (base64Candidates.length > 0) {
+    checks.push({
+      id: "drainer_base64_blob",
+      title: "Large Base64 payloads",
+      level: "warn",
+      detail: `Found ${base64Candidates.length} large Base64 blob${base64Candidates.length > 1 ? "s" : ""} in scripts.`,
+      points: 6,
+    });
+    points += 6;
+  }
+
+  const obfuscationHits = countRegexMatches(combinedText, OBFUSCATED_FUNC_REGEX, 30) + countRegexMatches(combinedText, PCALC_REGEX, 15);
+  const computedPropHits = countRegexMatches(combinedText, COMPUTED_PROP_REGEX, 20);
+  const totalObfuscationHits = obfuscationHits + computedPropHits;
+  if (totalObfuscationHits >= 6) {
+    checks.push({
+      id: "drainer_obfuscation",
+      title: "Obfuscated string decoders",
+      level: "warn",
+      detail: `Detected ${totalObfuscationHits} obfuscation-style decoder references.`,
+      points: 8,
+    });
+    points += 8;
+  }
+
+  if (DEBUGGER_LOOP_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_anti_debug",
+      title: "Anti-debugger loops",
+      level: "warn",
+      detail: "Found debugger loops commonly used by drainer kits.",
+      points: 6,
+    });
+    points += 6;
+  }
+
+  if (CRYPTOJS_AES_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_crypto_aes",
+      title: "AES-encrypted config traffic",
+      level: "warn",
+      detail: "CryptoJS AES routines detected in scripts.",
+      points: 4,
+    });
+    points += 4;
+  }
+
+  if (INFERNO_KEY_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_inferno_key",
+      title: "Inferno-style AES key",
+      level: "warn",
+      detail: 'Hardcoded AES key "inferno" detected.',
+      points: 18,
+    });
+    points += 18;
+  }
+
+  if (ETHEREUM_OVERRIDE_REGEX.test(combinedText) || REQUEST_OVERRIDE_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_provider_override",
+      title: "Provider override patterns",
+      level: "warn",
+      detail: "Detected code that overwrites window.ethereum or provider.request.",
+      points: 6,
+    });
+    points += 6;
+  }
+
+  const multicallSelectors = MULTICALL3_SELECTORS.filter((selector) => combinedText.includes(selector));
+  if (combinedText.includes(MULTICALL3_ADDRESS) || (combinedText.includes("aggregate3") && combinedText.includes("allowFailure"))) {
+    const selectorHint = multicallSelectors.length > 0 ? ` selectors: ${multicallSelectors.join(", ")}` : "";
+    checks.push({
+      id: "drainer_multicall3",
+      title: "Multicall3 C2 pattern",
+      level: "warn",
+      detail: `Multicall3 aggregate patterns detected${selectorHint}.`,
+      points: 10,
+    });
+    points += 10;
+  }
+
+  if (POSTMESSAGE_OVERRIDE_REGEX.test(combinedText) || POSTMESSAGE_RPC_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_postmessage_rpc",
+      title: "postMessage wallet bridge",
+      level: "warn",
+      detail: "window.postMessage is used alongside wallet RPC keywords.",
+      points: 8,
+    });
+    points += 8;
+  }
+
+  const approvalHits = APPROVAL_KEYWORDS.filter((keyword) => combinedText.includes(keyword));
+  if (approvalHits.length >= 3) {
+    checks.push({
+      id: "drainer_approval_keywords",
+      title: "Approval-related script keywords",
+      level: "warn",
+      detail: `Detected approval keywords: ${approvalHits.slice(0, 5).join(", ")}.`,
+      points: 6,
+    });
+    points += 6;
+  }
+
+  const eip7702KeywordHits = EIP7702_KEYWORDS.filter((keyword) => combinedText.includes(keyword));
+  const eip7702Type04 = /"type"\s*:\s*"0x0?4"/i.test(combinedText);
+  const hasDelegationPrefix = EIP7702_DELEGATION_REGEX.test(combinedText);
+  if (eip7702KeywordHits.length > 0 || eip7702Type04 || hasDelegationPrefix) {
+    const parts: string[] = [];
+    if (eip7702KeywordHits.length > 0) parts.push(eip7702KeywordHits.join(", "));
+    if (eip7702Type04) parts.push("type 0x04");
+    if (hasDelegationPrefix) parts.push("0xef0100 prefix");
+    checks.push({
+      id: "drainer_eip7702",
+      title: "EIP-7702 call patterns",
+      level: "warn",
+      detail: `Detected ${parts.join(" · ")}.`,
+      points: 12,
+    });
+    points += 12;
+  }
+
+  const approveCount = countRegexMatches(combinedText, /0x095ea7b3/gi, 30);
+  const transferFromCount = countRegexMatches(combinedText, /0x23b872dd/gi, 30);
+  if (approveCount + transferFromCount >= 8) {
+    checks.push({
+      id: "drainer_batch_approvals",
+      title: "Batch approval selectors",
+      level: "warn",
+      detail: `approve: ${approveCount}, transferFrom: ${transferFromCount}.`,
+      points: 6,
+    });
+    points += 6;
+  }
+
+  if (IPJSONAPI_REGEX.test(combinedText)) {
+    checks.push({
+      id: "drainer_ipjsonapi",
+      title: "Known drainer API domain",
+      level: "warn",
+      detail: "Detected reference to api.ipjsonapi.com.",
+      points: 8,
+    });
+    points += 8;
+  }
+
+  return { checks, points };
+}
+
 function buildBadgeClass(level: ScanSummary["level"]): string {
   if (level === "critical" || level === "high") return `${styles.badge} ${styles.badgeHigh}`;
   if (level === "medium") return `${styles.badge} ${styles.badgeMedium}`;
@@ -253,6 +533,49 @@ const SENSITIVE_INPUT_TOKENS = [
 ];
 
 const STAGING_HOST_HINTS = ["localhost", "127.0.0.1", "vercel.app", "netlify.app", "ngrok", "trycloudflare.com", "staging", "dev", "test"];
+
+const STATIC_SCRIPT_FETCH_LIMIT = 4;
+const STATIC_SCRIPT_SCAN_LIMIT = 240_000;
+const STATIC_INLINE_SCAN_LIMIT = 120_000;
+const STATIC_TOTAL_SCAN_LIMIT = 520_000;
+
+const UUID_SCRIPT_REGEX = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.js\b/i;
+const BASE64_BLOB_REGEX = /(?:^|[^A-Za-z0-9+/])([A-Za-z0-9+/]{1200,}={0,2})(?:$|[^A-Za-z0-9+/])/g;
+const OBFUSCATED_FUNC_REGEX = /\b_0x[a-f0-9]{4,}\b/gi;
+const PCALC_REGEX = /\bp\d{1,6}calc\s*\(/gi;
+const DEBUGGER_LOOP_REGEX = /setInterval\s*\(\s*function\s*\([^)]*\)\s*\{\s*debugger/i;
+const CRYPTOJS_AES_REGEX = /\bCryptoJS\.AES\.(encrypt|decrypt)\b/i;
+const INFERNO_KEY_REGEX = /\bCryptoJS\.AES\.(encrypt|decrypt)\b[^;]{0,220}\b["']inferno["']/i;
+const POSTMESSAGE_OVERRIDE_REGEX = /Object\.defineProperty\(\s*window\s*,\s*["']postMessage["']|window\.postMessage\s*=\s*function/i;
+const POSTMESSAGE_RPC_REGEX = /postMessage[^;]{0,220}(eth_sendTransaction|wallet_sendCalls|personal_sign|eth_signTypedData)/i;
+const COMPUTED_PROP_REGEX = /\[\s*["'][a-z]{2,6}["']\s*\+\s*["'][a-z]{1,6}["']\s*\]/gi;
+const ETHEREUM_OVERRIDE_REGEX = /Object\.defineProperty\(\s*window\s*,\s*["']ethereum["']|window\.ethereum\s*=\s*/i;
+const REQUEST_OVERRIDE_REGEX = /\b(ethereum|provider)\.request\s*=\s*/i;
+const EIP7702_KEYWORDS = ["wallet_sendCalls", "setCode", "authorizationList", "signAuthorization"];
+const EIP7702_DELEGATION_REGEX = /\bef0100[a-f0-9]{40}\b/i;
+const MULTICALL3_ADDRESS = "0xca11bde05977b3631167028862be2a173976ca11";
+const MULTICALL3_SELECTORS = ["0x6ee24abb", "0x89dfec91", "0xd3e0f3ba"];
+const IPJSONAPI_REGEX = /api\.ipjsonapi\.com/i;
+const WALLET_UI_KEYWORDS = [
+  "connect wallet",
+  "verify wallet",
+  "claim",
+  "airdrop",
+  "mint",
+  "security update",
+  "upgrade wallet",
+  "batch approval",
+  "batch execution",
+];
+const APPROVAL_KEYWORDS = [
+  "setapprovalforall",
+  "permit",
+  "permit2",
+  "transferfrom",
+  "approve",
+  "eth_signtypeddata",
+  "personal_sign",
+];
 
 function isValidHexColor(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value);
@@ -1206,7 +1529,9 @@ export default function Page() {
           try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlRes.body, "text/html");
-            const textContent = (doc.body?.textContent || "").toLowerCase();
+            const bodyClone = doc.body ? (doc.body.cloneNode(true) as HTMLElement) : null;
+            bodyClone?.querySelectorAll("script,style,noscript").forEach((node) => node.remove());
+            const textContent = (bodyClone?.textContent || "").toLowerCase();
             const keywordHits = SENSITIVE_TEXT_PATTERNS.filter((pattern) => textContent.includes(pattern));
             const inputs = Array.from(doc.querySelectorAll("input"));
             let sensitiveInput = false;
@@ -1336,6 +1661,17 @@ export default function Page() {
                 points += warnPoints;
               }
             });
+
+            const staticSignals = await scanStaticThreatSignals({
+              doc,
+              baseUrl: htmlRes.finalUrl,
+              homeOrigin,
+            });
+            if (staticSignals.checks.length > 0) {
+              checks.push(...staticSignals.checks);
+              points += staticSignals.points;
+            }
+
             const refresh = doc.querySelector('meta[http-equiv="refresh"]');
             const refreshContent = refresh?.getAttribute("content");
             if (refreshContent) {
