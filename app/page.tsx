@@ -411,27 +411,69 @@ function deriveMiniAppUrl(inputUrl: URL): { url: URL; source: ScanSummary["sourc
 // Base App URL prefix - 고정
 const BASE_APP_PREFIX = "https://base.app/app/";
 
+const DOMAIN_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9-]*\.[a-zA-Z0-9-.]+$/;
+
+function extractDomainFromBaseApp(value: string): string | null {
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  let url: URL;
+  try {
+    url = new URL(candidate);
+  } catch {
+    return null;
+  }
+
+  if (url.hostname !== "base.app") return null;
+  if (!url.pathname.startsWith("/app/")) return null;
+
+  const remainder = url.pathname.slice("/app/".length).replace(/^\/+/, "");
+  if (!remainder) return null;
+
+  const decoded = (() => {
+    try {
+      return decodeURIComponent(remainder);
+    } catch {
+      return remainder;
+    }
+  })();
+
+  if (/^https?:\/\//i.test(decoded)) {
+    try {
+      return new URL(decoded).hostname;
+    } catch {
+      return null;
+    }
+  }
+
+  return decoded.split("/")[0] || null;
+}
+
 // app_site 입력값 검증 (도메인 형식)
 function validateAppSite(value: string): { ok: true; domain: string } | { ok: false; error: string } {
   const trimmed = value.trim();
-  if (!trimmed) return { ok: false, error: "Enter a mini app domain." };
-  
-  // 금지: 전체 URL 입력 시도
+  if (!trimmed) return { ok: false, error: "Enter a mini app domain or base.app URL." };
+
+  const looksLikeBaseApp = /base\.app/i.test(trimmed);
+  if (looksLikeBaseApp) {
+    const extracted = extractDomainFromBaseApp(trimmed);
+    if (!extracted) {
+      return { ok: false, error: "Invalid base.app URL. Example: https://base.app/app/zer0luck.kr" };
+    }
+    if (!DOMAIN_PATTERN.test(extracted)) {
+      return { ok: false, error: "Invalid domain format inside base.app URL." };
+    }
+    return { ok: true, domain: extracted };
+  }
+
+  // 금지: 전체 URL 입력 시도 (base.app 제외)
   if (/^https?:\/\//i.test(trimmed)) {
-    return { ok: false, error: "Enter only the domain (e.g., zer0luck.kr), not the full URL." };
+    return { ok: false, error: "Enter only the domain (e.g., zer0luck.kr) or a base.app URL." };
   }
-  
-  // 금지: base.app 포함
-  if (/base\.app/i.test(trimmed)) {
-    return { ok: false, error: "Enter only the app domain, not the base.app URL." };
-  }
-  
+
   // 허용: 도메인 형식 (example.com, sub.example.com 등)
-  const domainPattern = /^[a-zA-Z0-9][a-zA-Z0-9-]*\.[a-zA-Z0-9-.]+$/;
-  if (!domainPattern.test(trimmed)) {
+  if (!DOMAIN_PATTERN.test(trimmed)) {
     return { ok: false, error: "Invalid domain format. Example: zer0luck.kr" };
   }
-  
+
   return { ok: true, domain: trimmed };
 }
 
@@ -440,8 +482,6 @@ export default function Page() {
 
   // app_site 부분만 저장 (예: "zer0luck.kr")
   const [appSite, setAppSite] = useState("");
-  // 전체 URL은 computed (예: "https://base.app/app/zer0luck.kr")
-  const input = appSite ? `${BASE_APP_PREFIX}${appSite}` : "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<ScanSummary | null>(null);
@@ -502,6 +542,11 @@ export default function Page() {
       return;
     }
 
+    if (appSiteValidation.domain !== appSite.trim()) {
+      setAppSite(appSiteValidation.domain);
+    }
+
+    const input = `${BASE_APP_PREFIX}${appSiteValidation.domain}`;
     const normalized = normalizeUrlInput(input);
     if (!normalized.ok) {
       setError(normalized.error);
