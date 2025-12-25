@@ -173,8 +173,7 @@ function countRegexMatches(value: string, regex: RegExp, limit = 50): number {
   if (!regex.global) return regex.test(value) ? 1 : 0;
   regex.lastIndex = 0;
   let count = 0;
-  let match: RegExpExecArray | null;
-  while ((match = regex.exec(value)) !== null) {
+  while (regex.exec(value) !== null) {
     count += 1;
     if (count >= limit) break;
   }
