@@ -22,7 +22,25 @@
 
 # misc
 .DS_Store
+Thumbs.db
+
+# secrets & credentials
 *.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.csr
+*.jks
+*.keystore
+*.asc
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pub.pem
 
 # debug
 npm-debug.log*
@@ -31,10 +49,23 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
+.env
+.env.*
+!.env.example
+!.example.env
+
+# secrets config files
+secrets.json
+secrets.yaml
+secrets.yml
+*.secret
+*.secrets
 
 # vercel
 .vercel
+
+# sentry
+.sentryclirc
 
 # typescript
 *.tsbuildinfo
