@@ -10,6 +10,11 @@ const withBundleAnalyzer: (config: NextConfig) => NextConfig =
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
+  turbopack: {
+    resolveAlias: {
+      "wagmi/connectors": path.resolve(__dirname, "lib/wagmiConnectorsShim.ts"),
+    },
+  },
   webpack: (config) => {
     config.externals.push("pino-pretty", "lokijs", "encoding");
     config.resolve = config.resolve || {};
