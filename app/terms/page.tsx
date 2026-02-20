@@ -5,8 +5,15 @@ import styles from "./terms.module.css";
 const LAST_UPDATED = "2025-12-22";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | vigil",
+  title: "Terms of Service",
   description: "vigil Terms of Service",
+  alternates: {
+    canonical: "/terms",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function TermsPage() {

@@ -58,3 +58,16 @@ Recommended env vars:
 
 - `/api/fetch` is a CORS helper and includes **SSRF protections** (https-only, private IP blocking, redirect validation, response size limits).
 - Scores are heuristic. Still review `to`, `amount`, and `chain` before you approve anything.
+
+## License
+
+This project is licensed under the **Apache License 2.0**.
+
+- `LICENSE`: full Apache-2.0 terms
+- `NOTICE`: project copyright notice
+
+Why Apache-2.0 for this repo:
+
+- permissive for commercial and non-commercial use
+- explicit patent grant/termination terms
+- widely used and OSI-approved for public open-source projects

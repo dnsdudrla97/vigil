@@ -2,17 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent } from "react";
-import dynamic from "next/dynamic";
+import Image from "next/image";
+import DynamicDotBackground from "./components/Background/DynamicDotBackground";
+import MiniKitReadyShell from "./components/MiniKitReadyShell";
 import styles from "./page.module.css";
-
-const DynamicDotBackground = dynamic(() => import("./components/Background/DynamicDotBackground"), {
-  ssr: false,
-});
-
-const MiniKitReadyShell = dynamic(() => import("./components/MiniKitReadyShell"), {
-  ssr: false,
-  loading: () => null,
-});
 
 type CheckLevel = "pass" | "warn" | "fail";
 
@@ -2035,13 +2028,14 @@ export default function Page() {
       {/* 메인 히어로 스캐너 - 결과 없을 때 화면 중앙 */}
       <section className={`${styles.scannerHero} ${showResults ? styles.scannerHeroHidden : ""}`}>
         <div className={styles.scannerHeroContent}>
-          <img
+          <Image
             className={styles.scannerHeroLogo}
             src="/brand/vigil-logo-5.svg"
             width={256}
             height={256}
             alt=""
             aria-hidden="true"
+            priority
           />
           <h1 className={styles.scannerHeroTitle}>Scan before you open.</h1>
           <p className={styles.scannerHeroSubtitle}>
