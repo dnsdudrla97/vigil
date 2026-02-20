@@ -1,0 +1,47 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 눈의 본질: 경계
+    원 안의 점 = 경계하는 눈
+    가장 단순한 형태로 "보고 있다"를 표현
+  -->
+  
+  <defs>
+    <radialGradient id="bg5" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#080808"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <linearGradient id="ring5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    
+    <radialGradient id="pupil5" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </radialGradient>
+    
+    <filter id="ringGlow">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    
+    <filter id="pupilGlow">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bg5)"/>
+  
+  <g transform="translate(256, 256)">
+    <!-- 외곽 원 - 경계 -->
+    <circle cx="0" cy="0" r="120" fill="none" 
+            stroke="url(#ring5)" stroke-width="4" filter="url(#ringGlow)"/>
+    
+    <!-- 중심 - 시선 -->
+    <circle cx="0" cy="0" r="40" fill="url(#pupil5)" filter="url(#pupilGlow)"/>
+  </g>
+</svg>

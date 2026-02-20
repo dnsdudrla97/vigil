@@ -1,0 +1,66 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 최종 조합
+    렌즈(인식) + 원(경계) + 점(의식)
+    = 깨어있는 눈
+  -->
+  
+  <defs>
+    <radialGradient id="bgFinal" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0a0a0c"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <linearGradient id="eyeShape" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e40af" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e40af" stop-opacity="0.8"/>
+    </linearGradient>
+    
+    <linearGradient id="irisRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    
+    <radialGradient id="pupilFinal" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    
+    <filter id="coreGlowFinal">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bgFinal)"/>
+  
+  <g transform="translate(256, 256)">
+    <!-- 눈 형태 - 두 호 -->
+    <path d="M-160 0 Q0 -110 160 0" 
+          fill="none" stroke="url(#eyeShape)" stroke-width="3.5" 
+          stroke-linecap="round" filter="url(#softGlow)"/>
+    <path d="M-160 0 Q0 110 160 0" 
+          fill="none" stroke="url(#eyeShape)" stroke-width="3.5" 
+          stroke-linecap="round" filter="url(#softGlow)"/>
+    
+    <!-- 홍채 링 -->
+    <circle cx="0" cy="0" r="65" fill="none" 
+            stroke="url(#irisRing)" stroke-width="2" opacity="0.7"/>
+    
+    <!-- 동공 - 핵심 -->
+    <circle cx="0" cy="0" r="45" fill="url(#pupilFinal)" filter="url(#coreGlowFinal)"/>
+    
+    <!-- 깊이 -->
+    <circle cx="0" cy="0" r="15" fill="#1e3a5f" opacity="0.5"/>
+  </g>
+</svg>

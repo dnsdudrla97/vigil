@@ -1,0 +1,56 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - Watch: Warm Gold
+    따뜻한 골드/앰버 톤
+  -->
+  
+  <defs>
+    <radialGradient id="bgGold" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#0c0a09"/>
+    </radialGradient>
+    
+    <linearGradient id="ringGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="30%" stop-color="#f59e0b"/>
+      <stop offset="70%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+    
+    <radialGradient id="coreGold" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="30%" stop-color="#fef3c7"/>
+      <stop offset="60%" stop-color="#fcd34d"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    
+    <filter id="glowGold" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="shadowGold">
+      <feDropShadow dx="0" dy="12" stdDeviation="25" flood-color="#f59e0b" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bgGold)" filter="url(#shadowGold)"/>
+  
+  <g transform="translate(256, 256)">
+    <circle cx="3" cy="5" r="125" fill="none" stroke="#1c1917" stroke-width="14" opacity="0.5"/>
+    <circle cx="0" cy="0" r="125" fill="none" stroke="url(#ringGold)" stroke-width="10"/>
+    <path d="M-80 -95 A125 125 0 0 1 80 -95" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    
+    <circle cx="2" cy="4" r="52" fill="#78350f" opacity="0.5"/>
+    <circle cx="0" cy="0" r="52" fill="url(#coreGold)" filter="url(#glowGold)"/>
+    <circle cx="0" cy="0" r="20" fill="#92400e" opacity="0.5"/>
+    <circle cx="0" cy="0" r="8" fill="#451a03"/>
+    
+    <circle cx="-14" cy="-14" r="10" fill="white" opacity="0.95"/>
+    <circle cx="6" cy="-6" r="4" fill="white" opacity="0.5"/>
+  </g>
+</svg>

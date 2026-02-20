@@ -1,0 +1,55 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 눈의 본질: 초점
+    렌즈 + 중심점 = 초점
+    모든 것이 하나의 점으로 수렴한다
+  -->
+  
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <linearGradient id="arc4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e40af"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    
+    <radialGradient id="core4" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </radialGradient>
+    
+    <filter id="glow4">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    
+    <filter id="coreGlow">
+      <feGaussianBlur stdDeviation="15" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bg4)"/>
+  
+  <g transform="translate(256, 256)">
+    <!-- 위 호 -->
+    <path d="M-140 0 Q0 -90 140 0" 
+          fill="none" stroke="url(#arc4)" stroke-width="4" 
+          stroke-linecap="round" filter="url(#glow4)"/>
+    
+    <!-- 아래 호 -->
+    <path d="M-140 0 Q0 90 140 0" 
+          fill="none" stroke="url(#arc4)" stroke-width="4" 
+          stroke-linecap="round" filter="url(#glow4)"/>
+    
+    <!-- 초점 - 핵심 -->
+    <circle cx="0" cy="0" r="35" fill="url(#core4)" filter="url(#coreGlow)"/>
+  </g>
+</svg>

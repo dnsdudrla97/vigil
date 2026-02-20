@@ -1,0 +1,38 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - 추상의 극한
+    선 하나 = 눈이 열린 순간
+    가장 미니멀하지만 가장 강력한
+  -->
+  
+  <defs>
+    <linearGradient id="bgMin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050505"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    
+    <linearGradient id="sight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e40af" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e40af" stop-opacity="0"/>
+    </linearGradient>
+    
+    <filter id="lineGlow">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#bgMin)"/>
+  
+  <!-- 시선 - 하나의 선 -->
+  <line x1="56" y1="256" x2="456" y2="256" 
+        stroke="url(#sight)" stroke-width="8" 
+        stroke-linecap="round" filter="url(#lineGlow)"/>
+</svg>

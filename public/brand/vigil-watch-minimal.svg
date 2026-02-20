@@ -1,0 +1,65 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    VIGIL - Watch MINIMAL PREMIUM
+    극도로 세련된 미니멀 버전
+    Simple Twist 트렌드
+  -->
+  
+  <defs>
+    <radialGradient id="minBg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#0a0a0b"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    
+    <linearGradient id="minRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    
+    <radialGradient id="minCore" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </radialGradient>
+    
+    <filter id="minGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="15" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="minShadow">
+      <feDropShadow dx="0" dy="10" stdDeviation="25" flood-color="#94a3b8" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="96" fill="url(#minBg)" filter="url(#minShadow)"/>
+  
+  <g transform="translate(256, 256)">
+    
+    <!-- 단일 정교한 링 -->
+    <circle cx="0" cy="0" r="120" fill="none" 
+            stroke="url(#minRing)" stroke-width="2.5"/>
+    
+    <!-- 상단 하이라이트 -->
+    <path d="M-80 -90 A120 120 0 0 1 80 -90" 
+          fill="none" stroke="white" stroke-width="1.5" 
+          stroke-linecap="round" opacity="0.4"/>
+    
+    <!-- 코어 -->
+    <circle cx="0" cy="0" r="45" fill="url(#minCore)" filter="url(#minGlow)"/>
+    
+    <!-- 깊이 -->
+    <circle cx="0" cy="0" r="16" fill="#334155" opacity="0.4"/>
+    <circle cx="0" cy="0" r="6" fill="#1e293b"/>
+    
+    <!-- 반사 -->
+    <circle cx="-12" cy="-12" r="9" fill="white" opacity="0.95"/>
+    <circle cx="5" cy="-5" r="3.5" fill="white" opacity="0.5"/>
+    
+  </g>
+</svg>
